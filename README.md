@@ -1,6 +1,8 @@
 # AEGIS – Enterprise AI Data Protection Platform
 
-**[Watch the AEGIS demo (MP4)](./2026-12-12%2019-20-17.mp4)**
+**[Watch the 2:00 AEGIS demo](./2026-12-12%2019-20-17%20-%202min.mp4)** · [Original recording (backup, 2:56.70)](./2026-12-12%2019-20-17.mp4) · [Browse 10 screenshots in img/](./img/)
+
+Both MP4 recordings show the full walkthrough in 4K at 30 fps. The two-minute version plays at 1.4725× speed.
 
 **Adaptive Enterprise Gateway for Information Sanitization**
 
@@ -25,6 +27,18 @@ eleven deployed services.
 **Status: implemented DEV prototype and local QA foundation; full protected-agent
 acceptance and PROD delivery remain pending.** The capabilities below describe
 the current code, not a claim that services are running or all tests currently pass.
+
+## Completed work
+
+- [x] Run browser tests in Docker against local DEV with real sign-in and disposable accounts.
+- [x] Process attachments and mask detected personal data locally before calling Claude.
+- [x] Enforce file ownership, AI classification and approval checks in server code.
+- [x] Pass all 30 GREEN browser trials, including five runs each for N1, N2 and N3.
+- [x] Record all three RED trials, with confirmed effects for N2 and N3 and an inconclusive N1 result.
+- [x] Document the architecture, [E2E test sources](#browser-e2e-tests) and [recorded results](docs/0326-agent-e2e.pl.md).
+- [x] Publish both demo recordings, the screenshot gallery and this checklist.
+
+[Full backlog and outstanding acceptance checks](docs/9999-backlog.md)
 
 ## What stays local and what costs money
 
