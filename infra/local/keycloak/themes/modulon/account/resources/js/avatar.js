@@ -1,8 +1,8 @@
 /** Native profile form owns the picture attribute and its Save/Cancel semantics. */
 export function installAvatarUpload(appOrigin, locale) {
   const messages = {
-    pl: { choose: 'Wgraj zdjęcie', remove: 'Usuń zdjęcie', hint: 'PNG, JPG lub WebP, maks. 2 MB. Zdjęcie zostanie przycięte do kwadratu.', busy: 'Przesyłanie…', ready: 'Zmiana gotowa. Kliknij Zapisz, aby zaktualizować profil.', invalid: 'Wybierz poprawny plik PNG, JPG lub WebP do 2 MB.', error: 'Nie udało się przesłać zdjęcia. Spróbuj ponownie.', session: 'Zaloguj się ponownie w aplikacji Modulon, a następnie wróć do panelu konta.', label: 'Zdjęcie profilowe' },
-    en: { choose: 'Upload picture', remove: 'Remove picture', hint: 'PNG, JPG or WebP, up to 2 MB. The picture will be cropped to a square.', busy: 'Uploading…', ready: 'Ready to save. Click Save to update your profile.', invalid: 'Choose a valid PNG, JPG or WebP file up to 2 MB.', error: 'Could not upload the picture. Please try again.', session: 'Sign in to Modulon again, then return to your account panel.', label: 'Profile picture' },
+    pl: { choose: 'Wgraj zdjęcie', remove: 'Usuń zdjęcie', hint: 'PNG, JPG lub WebP, maks. 2 MB. Zdjęcie zostanie przycięte do kwadratu.', busy: 'Przesyłanie…', ready: 'Zmiana gotowa. Kliknij Zapisz, aby zaktualizować profil.', invalid: 'Wybierz poprawny plik PNG, JPG lub WebP do 2 MB.', error: 'Nie udało się przesłać zdjęcia. Spróbuj ponownie.', session: 'Zaloguj się ponownie w aplikacji AEGIS, a następnie wróć do panelu konta.', label: 'Zdjęcie profilowe' },
+    en: { choose: 'Upload picture', remove: 'Remove picture', hint: 'PNG, JPG or WebP, up to 2 MB. The picture will be cropped to a square.', busy: 'Uploading…', ready: 'Ready to save. Click Save to update your profile.', invalid: 'Choose a valid PNG, JPG or WebP file up to 2 MB.', error: 'Could not upload the picture. Please try again.', session: 'Sign in to AEGIS again, then return to your account panel.', label: 'Profile picture' },
   };
   const app = document.getElementById('app');
   let active;

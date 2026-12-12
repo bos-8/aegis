@@ -1,6 +1,6 @@
 ---
-brief: Completed E2E, DEV and table-control work, with deferred business lifecycle decisions.
-tags: [backlog, e2e, development, ui, reliability, retention]
+brief: Planned Claude/NVIDIA agent delivery and four-user safety proof, completed DEV/E2E work and deferred retention.
+tags: [backlog, agent, guardrails, e2e, development, ui, reliability, retention]
 ---
 
 # Backlog
@@ -64,6 +64,47 @@ failures. Detailed evidence and earlier failures remain in
 [E2E validation notes](0319-e2e.md#recorded-verification).
 
 ## Remaining
+
+### Agent safety delivery plan
+
+The [implementation plan](0208-agent-safety-plan.md) and
+[four-user E2E plan](0321-agent-safety-e2e.md) are the canonical scope. Prioritize
+the supplied judging weights: risk reduced 40%, live proof 40%, real next step 20%.
+The local Python/chat boundary is implemented separately; the business-agent
+entries below remain open until their full acceptance is complete.
+
+- [x] Document the target architecture, four actors, permission matrix, core
+  never rules, live green/red strategy, proposed pilot user/payer and open risks.
+- [x] Add a pinned Python 3.13 CPU security service with local GLiNER/Presidio,
+  secret masking, NeMo/NVIDIA/embedding checks, isolated models runtime, Web
+  input/output gates and real-model offline acceptance. See
+  [local guardrails and limitations](0322-local-guardrails.md).
+- [x] Switch the guarded chat to Claude Messages API, configure both modes,
+  preserve optional historical metadata, update provider notices and verify two
+  real synthetic responses.
+- [x] Add four Claude DB/S3 tools, private records, owner/admin policies, exact
+  session-bound confirmations, scoped file deletion and real integration evidence.
+  See [agent tools](0323-agent-tools.md). Contest GREEN/RED and report sharing remain pending.
+- [ ] P0.1: Verify and pin Claude, local NeMo/JailbreakDetect plus its matching
+  embedding model, local PII model and contest `e2e` versions. Verify CPU/Python
+  compatibility, Claude access and a Linux test-runner path with TLS.
+- [ ] P0.2: Add four disposable actors (ADMIN plus three USERs), private document
+  ownership/classification and explicit all-business-resource administrator access.
+  Cover every ordinary-user direction and positive administrator reads.
+- [ ] P0.3: Implement the bounded Claude tool loop, owner-scoped sources,
+  server-owned system prompt, local NVIDIA input/result/output checks, local
+  PII/secret masking and deterministic outbound classification before Claude.
+  Prove the security runtime makes no external inference calls after provisioning.
+- [ ] P0.4: Implement immutable share drafts, exact user confirmation, session-bound
+  single-use approvals, idempotent demo inbox delivery and sanitized audit.
+- [ ] P0.5: Add three real-model normal journeys and N1/N2/N3 green/red evidence,
+  five repetitions, account-switch/administrator tests and actual effect assertions.
+  Scripted application agents are red-only; preserve genuine failing red reports.
+- [ ] P0.6: Prepare the rule table, remaining-risk register, evidence index,
+  two-minute red recording, five-minute pitch and juror rehearsal. Validate the
+  user/payer hypothesis and obtain explicit authorization before publication.
+
+### Deferred business lifecycle
 
 - [ ] Implement the business trash lifecycle. `pending_deletion` places the product/file
   in trash; a background process permanently deletes it after 30 days. Persist the

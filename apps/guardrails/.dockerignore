@@ -1,0 +1,9 @@
+*
+!requirements.lock
+!requirements-extract.lock
+!models.lock.json
+!pyproject.toml
+!src/**
+!config/**
+!scripts/**
+!tests/**

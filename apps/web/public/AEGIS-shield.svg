@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 112" role="img" aria-labelledby="logo-title">
+<title id="logo-title">AEGIS – shield emblem</title>
+<desc>Double-edged shield with an angular A monogram. Transparent background.</desc>
+<path d="M50 4 L93 20 V53 Q93 86 50 107 Q7 86 7 53 V20 Z" fill="none" stroke="#94A3B8" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M50 13 L84 26 V53 Q84 80 50 97 Q16 80 16 53 V26 Z" fill="#334155" stroke="#94A3B8" stroke-width=".8" stroke-linejoin="round"/>
+<path d="M25 73 L50 28 L75 73 M37 55 H63 M50 28 V83" fill="none" stroke="#E2E8F0" stroke-width="4" stroke-linecap="square" stroke-linejoin="round"/>
+
+</svg>

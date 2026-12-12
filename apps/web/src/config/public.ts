@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { parseConfig } from "./parse.ts";
+import {PRODUCT_NAME} from "./product.ts";
 import { PREFERENCE_COOKIE_NAMES } from "../cookies/core.js";
 import { isPreferenceCookieDomain, isPreferenceCookieName } from "../schemas/preference-cookie.ts";
 
@@ -7,7 +8,7 @@ const cookieNameSchema = z.string().refine(isPreferenceCookieName, "Invalid pref
 
 /** Public settings only. Unknown fields, including secrets, are stripped. */
 export const webConfigSchema = z.object({
-  APP_NAME: z.string().trim().min(1).max(100).default("Modulon PoC"),
+  APP_NAME: z.string().trim().min(1).max(100).default(PRODUCT_NAME),
   APP_COMPANY_NAME: z.string().trim().min(1).max(100).default("BOSIT"),
   LANGUAGE_COOKIE_NAME: cookieNameSchema.default(PREFERENCE_COOKIE_NAMES.language),
   THEME_COOKIE_NAME: cookieNameSchema.default(PREFERENCE_COOKIE_NAMES.theme),

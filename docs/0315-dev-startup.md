@@ -38,7 +38,7 @@ migrations. `AUTH_SECRET` must contain at least 32 characters.
 | 3 | Synchronize frozen pnpm packages, preferring cached downloads |
 | 4 | Validate application auth configuration without exposing values |
 | 5 | Prepare Python virtualenv and hash-locked dependencies as needed |
-| 6 | Start existing Compose images without building and wait for healthy services; restart first only for `dev:restart` |
+| 6 | Start existing Compose images without building and wait for healthy services; `dev:restart` only checks existing containers |
 | 7 | Prepare shared packages/Prisma, queue schema, committed migrations and missing seed defaults |
 | 8 | Start host Web/Python reload, TypeScript package watchers and queue reload concurrently |
 
@@ -69,8 +69,8 @@ services and legacy sessions must be stopped manually in their original terminal
 
 | Command | Behavior |
 | --- | --- |
-| `pnpm dev:stop` | Stop supervised host services and take down DEV Compose, retaining volumes |
-| `pnpm dev:restart` | Stop the host session and repeat automatic startup, taking down/restarting DEV Compose without cleanup |
+| `pnpm dev:stop` | Stop only supervised host services; leave DEV containers running |
+| `pnpm dev:restart` | Restart the host session using existing healthy DEV containers; no infrastructure shutdown or recreation |
 | `pnpm dev:clean` | Guard stopped host ports, then reuse `clean`; keep Python `.venv` |
 | `pnpm dev:rebuild` | Stop the host session, validate auth, take down DEV Compose, clean JS dependencies/outputs and Python environment/caches, reinstall and cold-start the entire stack |
 | `pnpm dev:rebuild:web` | Clear Web outputs/cache, build shared packages, typecheck/lint Web; production output is still built explicitly with `build:web` |
@@ -90,8 +90,16 @@ services with `pnpm dev`, or use the individual launchers after preparation.
 Global rebuild handles every component. Generated Prisma files are regenerated
 by the owning build, without deleting schema/migration sources.
 
-Ctrl+C stops the supervised host tree and leaves Docker running. Use `dev:stop`
-to take Docker down too. Cleanup uses fixed generated paths with resolved-path
+Ctrl+C and `dev:stop` stop the supervised host tree and leave Docker running.
+Use `pnpm dev:infra:down` explicitly to remove DEV containers and networks while
+retaining data volumes. `dev:restart` requires existing healthy infrastructure;
+use `pnpm dev` to start missing infrastructure.
+
+The host-only behavior was verified on 2026-12-12: `dev:stop` and `dev:restart`
+preserved all five infrastructure container IDs, start times and restart counts.
+The focused lifecycle/Web launcher tests passed 12/12.
+
+Cleanup uses fixed generated paths with resolved-path
 and junction/symlink checks. It preserves private env, source, lockfiles, TLS and
 data volumes. On POSIX, an abnormal supervisor kill may leave `.local/dev-control.sock`;
 remove that stale socket only after confirming the original session has ended.

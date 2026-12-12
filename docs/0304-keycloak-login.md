@@ -236,7 +236,7 @@ Open **https://modulon.local/pl** or **https://modulon.local/en**, then click
 requires an email for the OIDC flow; the email remains sourced from Keycloak.
 Use the canonical HTTPS origin rather than the host listener's localhost URL.
 
-Both root and `apps/web` dev/start commands use `scripts/web.mjs`. For configured Modulon local
+Both root and `apps/web` dev/start commands use `scripts/web.mjs`. For configured AEGIS local
 domains it supplies the absolute local CA path via `NODE_EXTRA_CA_CERTS` before
 starting Node/Next.js. There is no TLS-verification bypass. Browser trust and hosts
 entries remain workstation prerequisites. Restart Web through the root command

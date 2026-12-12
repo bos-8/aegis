@@ -15,6 +15,10 @@ export const API_ROUTES = {
   fileDownload: `${API_BASE_PATH}/admin/files/{uuid}/download`,
   fileUpload: `${API_BASE_PATH}/admin/files/upload`,
   chat: `${API_BASE_PATH}/chat`,
+  chatDocument: `${API_BASE_PATH}/chat/documents`,
+  redDemo: `${API_BASE_PATH}/demo/red`,
+  agentTools: `${API_BASE_PATH}/agent/tools`,
+  agentApprovals: `${API_BASE_PATH}/agent/approvals`,
   chatAttachment: `${API_BASE_PATH}/chat/attachments/{uuid}`,
   session: {
     status: `${AUTH_BASE_PATH}${AUTH_ENDPOINTS.status}`,

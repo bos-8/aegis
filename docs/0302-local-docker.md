@@ -140,7 +140,7 @@ layout were intentionally preserved when their containers were removed.
 ## Nginx fallback page
 
 The 502 page retains the TrueGuard background/system font, English text and
-Modulon logo/favicon. Nginx serves its assets locally even when Web is unavailable.
+AEGIS logo/favicon. Nginx serves its assets locally even when Web is unavailable.
 The original status, no-store and CSP remain; direct internal HTML access returns
 404. Validate/reload using `docker exec dev-proxy-0 nginx -t` and
 `docker exec dev-proxy-0 nginx -s reload` after snippet changes.

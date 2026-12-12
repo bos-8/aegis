@@ -3,6 +3,7 @@ import { ArrowRight, ArrowUpRight, FileEarmarkText, ListTask, ShieldLock, Window
 import { Anchor, Badge, Heading, Text } from "@/ui/basic";
 import { Link } from "@/i18n/navigation";
 import { ProjectIllustration } from "@/ui/components/project-illustration";
+import {BrandLogo} from "@/ui/components/brand-logo";
 
 const capabilities = [
   { key: "identity", icon: ShieldLock, tone: "text-accent", surface: "bg-accent/10" },
@@ -19,7 +20,7 @@ export default async function Home() {
         <div className="max-w-2xl space-y-5">
           <Badge tone="accent">{t("eyebrow")}</Badge>
           <Heading level={1} id="home-title" className="max-w-lg text-4xl leading-tight sm:text-5xl">
-            {t("title")}
+            <BrandLogo className="h-auto w-64 max-w-full sm:w-80" /><span className="sr-only">{t("title")}</span>
           </Heading>
           <Text className="max-w-md text-base text-muted-foreground sm:text-lg">{t("description")}</Text>
           <div className="flex flex-wrap items-center gap-5 pt-2 text-sm font-semibold">

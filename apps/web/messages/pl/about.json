@@ -1,10 +1,10 @@
 {
   "about": {
-    "metadataTitle": "O projekcie | Modulon",
-    "eyebrow": "Poznaj Modulona",
-    "title": "Jedna baza. Wiele zastosowań.",
-    "description": "Modulon łączy dostęp użytkowników, pliki i zadania w jeden fundament aplikacji biznesowej.",
-    "scopeTitle": "Od tożsamości użytkownika po wynik zadania",
+    "metadataTitle": "O projekcie | AEGIS",
+    "eyebrow": "Poznaj AEGIS",
+    "title": "AEGIS – Enterprise AI Data Protection Platform",
+    "description": "Lokalna ochrona danych na granicy organizacji i zewnętrznych usług AI.",
+    "scopeTitle": "Działający prototyp AEGIS",
     "scope": {
       "identity": {
         "title": "Tożsamość i dostęp",
@@ -14,15 +14,15 @@
         "third": "Dostęp do zasobów"
       },
       "files": {
-        "title": "Pliki i produkty",
-        "description": "Dokumenty mają metadane, wersje i kontrolowany cykl życia. Produkty korzystają ze wspólnego katalogu plików, a ich zawartość pozostaje w prywatnym magazynie obiektowym.",
+        "title": "Dokumenty i źródła wiedzy",
+        "description": "Tekst, PDF i DOCX są odczytywane lokalnie. Odczyt S3 respektuje własność i klasyfikację dokumentów.",
         "first": "Katalog i wersje",
         "second": "Przesyłanie i pobieranie",
         "third": "Produkty i załączniki"
       },
       "workspace": {
-        "title": "Spójna przestrzeń pracy",
-        "description": "Tabele, formularze, powiadomienia i nawigacja korzystają ze wspólnych komponentów. Język i preferencje wyglądu można dopasować do sposobu pracy.",
+        "title": "Czat z lokalnymi zabezpieczeniami",
+        "description": "Lokalne modele maskują dane i sprawdzają injection. Claude otrzymuje sprawdzony kontekst; interfejs pokazuje etapy przetwarzania.",
         "first": "Polski i angielski",
         "second": "Motywy i kontrast",
         "third": "Wspólne komponenty UI"
@@ -42,34 +42,34 @@
         "description": "Aplikacja rozpoznaje użytkownika i sprawdza jego sesję. Role określają zakres dostępnych operacji."
       },
       "work": {
-        "title": "Pracuj na danych",
-        "description": "Dodajesz pliki, przeglądasz katalogi i aktualizujesz dane w granicach swojego dostępu."
+        "title": "Sprawdź dane lokalnie",
+        "description": "Dokumenty i wiadomości przechodzą lokalną kontrolę PII, sekretów i injection przed wysłaniem do Claude."
       },
       "process": {
-        "title": "Uruchom zadanie",
-        "description": "Operacja w tle otrzymuje własny identyfikator. Kolejka przekazuje ją do odpowiedniego wykonawcy i zapisuje stan."
+        "title": "Skorzystaj z Claude",
+        "description": "Agent ma ograniczoną listę narzędzi. Zapis i usunięcie wymagają osobnego potwierdzenia w aplikacji."
       },
       "result": {
-        "title": "Sprawdź rezultat",
-        "description": "Odczytujesz postęp i wynik zadania. Błąd lub ponowienie są osobnymi stanami, a nie ukrytym oczekiwaniem."
+        "title": "Odbierz sprawdzoną odpowiedź",
+        "description": "Odpowiedź przechodzi lokalną kontrolę, jest zapisywana i wyświetlana z obsługą Markdown."
       }
     },
     "technologyTitle": "Technologie z konkretną rolą",
     "directionLabel": "Planowany rozwój",
-    "directionTitle": "Lokalne modele i AI przez API",
-    "directionDescription": "Kolejny kierunek to połączenie lokalnego przetwarzania na CPU z możliwościami zewnętrznych modeli językowych. Każda ścieżka ma wyraźnego właściciela i określone zasady przekazywania danych.",
+    "directionTitle": "Od lokalnych kontroli do semantycznego DLP",
+    "directionDescription": "Prototyp łączy lokalne modele PII i NVIDIA z Claude API. ATLAS, szyfrowany VAULT i niezależny SEAL są planowanymi rozszerzeniami; ich skuteczność wymaga osobnych testów.",
     "teamLink": "Poznaj zespół",
     "homeLink": "Strona główna",
     "team": {
-      "metadataTitle": "Zespół | Modulon",
+      "metadataTitle": "Zespół | AEGIS",
       "eyebrow": "Ludzie za projektem",
       "title": "Zespół developerski",
-      "description": "Osoby tworzące i rozwijające Modulona.",
+      "description": "Osoby tworzące i rozwijające AEGIS.",
       "owner": "Właściciel projektu",
       "architect": "Architekt",
       "projectLead": "Lider projektu",
       "kacper": {
-        "bio": "Odpowiada za architekturę, kierunek rozwoju i spójność techniczną Modulona.",
+        "bio": "Odpowiada za architekturę, kierunek rozwoju i spójność techniczną AEGIS.",
         "motto": "Proste rozwiązania. Solidne fundamenty."
       },
       "namePlaceholder": "Imię i nazwisko",
@@ -80,7 +80,7 @@
       "profilePlaceholder": "{provider}: link do uzupełnienia",
       "aboutLink": "O projekcie"
     },
-    "intro": "Projekt porządkuje elementy, które powracają w wielu systemach: użytkowników, uprawnienia, dokumenty, dane i operacje w tle. Wspólny rdzeń pozwala rozwijać kolejne funkcje bez budowania tych podstaw od początku.",
+    "intro": "Adaptive Enterprise Gateway for Information Sanitization. Zachowaj kontekst. Chroń informacje poufne.",
     "contentsLabel": "Na tej stronie",
     "sections": {
       "idea": "Idea projektu",
@@ -89,12 +89,12 @@
       "architecture": "Architektura",
       "development": "Kierunek rozwoju"
     },
-    "currentLabel": "Dostępna podstawa PoC",
+    "currentLabel": "Prototyp, zakres częściowy",
     "idea": {
-      "label": "Dlaczego Modulon",
-      "title": "Mniej powtarzania. Więcej miejsca na właściwy produkt.",
-      "description": "Logowanie, obsługa plików czy kontrola dostępu to nie osobne dodatki. To fundament codziennej pracy z aplikacją. Modulon zbiera je w jednym projekcie, z jasnym podziałem odpowiedzialności.",
-      "detail": "To rozwijany proof of concept: baza do sprawdzania pomysłów i integracji. Działające moduły można rozszerzać o kolejne procesy biznesowe; gotowość produkcyjna wymaga osobnej weryfikacji.",
+      "label": "Dlaczego AEGIS",
+      "title": "Share the meaning, not the secrets.",
+      "description": "Celem AEGIS jest użyteczne korzystanie z AI przy ograniczaniu ujawnianych danych. Lokalna kontrola treści, uprawnienia w kodzie i potwierdzanie zmian chronią konkretne granice aplikacji.",
+      "detail": "To rozwijany prototyp, a nie gotowa platforma Enterprise. Pełne zachowanie kontekstu, skuteczność DLP i gotowość produkcyjna wymagają pomiarów oraz niezależnej weryfikacji.",
       "reuse": {
         "title": "Wspólne elementy",
         "description": "Jedne komponenty i zasady działania w kolejnych częściach aplikacji."
@@ -160,16 +160,36 @@
     },
     "ai": {
       "localTitle": "Małe modele lokalnie",
-      "localDescription": "Pyworker ma wykonywać zadania takie jak wykrywanie danych wrażliwych i klasyfikacja tekstu, z ograniczeniami pamięci oraz współbieżności.",
-      "localPath": "PYWORKER → CPU",
+      "localDescription": "Osobny serwis Python uruchamia lokalne modele PII oraz NVIDIA/NeMo. Odczyt dokumentów i maskowanie odbywają się lokalnie.",
+      "localPath": "PYTHON → SIEVE · CLOAK · FUSE",
       "cloudTitle": "LLM przez backend Web",
-      "cloudDescription": "Backend Web ma wywoływać OpenAI API dla rozmów, podsumowań i analiz. Długie operacje będą mogły korzystać z kolejki.",
-      "cloudPath": "WEB → OPENAI API",
-      "note": "Obsługa modeli, maskowanie PII i integracja OpenAI nie są jeszcze wdrożone. Gdy maskowanie będzie wymagane, jego niepowodzenie ma blokować wysyłkę danych do API."
+      "cloudDescription": "Backend wywołuje Claude na sprawdzonym kontekście i kontroluje dostęp narzędzi do bazy oraz S3.",
+      "cloudPath": "WEB → CLAUDE API",
+      "note": "Czat korzysta z Claude API. Lokalne modele Python sprawdzają i maskują treść przed wysyłką; błąd ochrony blokuje zapytanie."
     },
     "teamCta": {
       "title": "Za kodem stoją ludzie",
       "description": "Poznaj osobę odpowiedzialną za architekturę i kierunek rozwoju oraz miejsce dla kolejnych współtwórców."
+    },
+    "ecosystem": {
+      "title": "Ekosystem AEGIS",
+      "description": "Logiczne granice platformy. Nazwy nie oznaczają jedenastu wdrożonych usług; tabela odróżnia częściowy prototyp od planów.",
+      "component": "Komponent",
+      "responsibility": "Odpowiedzialność",
+      "status": "Stan",
+      "partial": "Częściowy prototyp",
+      "planned": "Planowane",
+      "core": "Orkiestracja zapytań i kontroli",
+      "gate": "Uwierzytelnianie i integracja z Claude",
+      "sieve": "Lokalne wykrywanie PII i sekretów",
+      "atlas": "Analiza semantyczna i relacje encji",
+      "prism": "Polityki dostępu, poufności i potwierdzeń",
+      "cloak": "Maskowanie i pseudonimizacja",
+      "vault": "Szyfrowane mapowania i kontrolowane odtwarzanie",
+      "seal": "Niezależna kontrola ruchu wychodzącego",
+      "echo": "Kontrola i lokalne przetwarzanie odpowiedzi",
+      "trace": "Zdarzenia, metryki i dowody audytowe",
+      "fuse": "Blokada przy awarii kontroli"
     }
   }
 }

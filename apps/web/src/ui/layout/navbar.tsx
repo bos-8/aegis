@@ -1,4 +1,4 @@
-import Image from "next/image";
+import {BrandLogo} from "@/ui/components/brand-logo";
 import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
 import type { AppLocale } from "@/schemas/i18n";
@@ -37,7 +37,7 @@ export async function Navbar({ appName, locale, languageCookieName, cookieDomain
       <a href="#main-content" className={layoutStyles.skipLink}>{t("skipContent")}</a>
       <div data-navbar-main className={layoutStyles.navbarContent}>
         <Link href="/" locale={locale} aria-label={appName} className={layoutStyles.brand}>
-          <Image src="/logo.png" alt="" width={24} height={24} className={layoutStyles.brandLogo} />
+          <BrandLogo mark className="size-8" />
           <span className="navbar-brand-name hidden @min-[1024px]/navbar:inline-block">{appName}</span>
         </Link>
         <Suspense fallback={<PrimaryNavigation />}><AuthorizedNavigation /></Suspense>

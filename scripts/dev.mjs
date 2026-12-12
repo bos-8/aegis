@@ -88,9 +88,8 @@ export async function devWorkflow(action, component, {
     await step('Synchronize locked pnpm packages (cached when available)', () => run(['install', '--frozen-lockfile', '--prefer-offline']));
     await step('Validate application authentication', () => run(['run', 'check:dev-auth']));
     await step('Prepare Python virtualenv and locked dependencies', () => run(['run', 'pyworker:prepare'], python));
-    await step('Start existing infrastructure images and wait for healthy services', async () => {
-      if (action === 'restart') await run(['run', 'dev:infra:down']);
-      await run(['run', 'dev:infra:up']);
+    await step(action === 'restart' ? 'Check existing infrastructure services' : 'Start existing infrastructure images and wait for healthy services', async () => {
+      await run(['run', action === 'restart' ? 'check:containers' : 'dev:infra:up']);
     });
     await step('Build shared packages/Prisma, prepare queue, migrate and seed', () => run(['run', 'dev:prepare:application']));
     log('[info] DEV 8/8: starting host Web/Python reload, TypeScript watch and queue reload; Ctrl+C stops host services.');
@@ -98,7 +97,7 @@ export async function devWorkflow(action, component, {
     return;
   }
   await checkStopped();
-  if (action === 'stop') { await run(['run', 'dev:infra:down']); return; }
+  if (action === 'stop') return;
   if (action === 'clean') { await cleanAll(); return; }
   if (action === 'rebuild' && component === 'pyworker') {
     const python = await pythonBase();

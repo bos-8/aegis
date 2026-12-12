@@ -27,7 +27,7 @@ body, .pf-v5-c-page, .keycloak__loading-container { background: var(--mod-backgr
   background: var(--mod-surface); color: var(--mod-text);
 }
 .pf-v5-c-masthead { border-bottom: 1px solid var(--mod-border); }
-#app img:is([src$='/Modulon.svg'], [src$='/ModulonDark.svg']) {
+#app img:is([src$='/AEGIS-logo-light.svg'], [src$='/AEGIS-logo-dark.svg']) {
   width: 160px; max-width: 100%; height: auto; max-height: none;
 }
 .pf-v5-c-page__main-section { padding: 24px; }

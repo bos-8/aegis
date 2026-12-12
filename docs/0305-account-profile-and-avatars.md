@@ -53,7 +53,7 @@ still incomplete; a validated Compose model does not establish QA acceptance.
 1. In Keycloak Personal information, choose **Upload picture**.
 2. The theme sends the file to Web's `POST /api/v1/profile/avatar`, with the
    application's HttpOnly session cookie. If that session expired, sign in to
-   Modulon again. No administrator credential or provider token enters browser code.
+   AEGIS again. No administrator credential or provider token enters browser code.
 3. Web accepts only its own origin and the configured Keycloak public origin,
    verifies the session and derives the object owner from its verified Keycloak
    UUID. A request cannot choose another user's UUID, bucket or object path.

@@ -1,0 +1,27 @@
+services:
+  e2e:
+    image: hohohack-agent-e2e:0.26.1
+    build:
+      context: ./agent
+    env_file: ${E2E_RUNTIME_ENV:?Required}
+    init: true
+    shm_size: 1gb
+    networks: [application]
+    extra_hosts:
+      - "${E2E_APP_HOST:?Required}:${E2E_PROXY_IP:?Required}"
+      - "${E2E_AUTH_HOST:?Required}:${E2E_PROXY_IP:?Required}"
+    environment:
+      NODE_EXTRA_CA_CERTS: /certs/rootCA.pem
+      E2E_TELEMETRY_DISABLED: "1"
+      DO_NOT_TRACK: "1"
+    volumes:
+      - ./agent/tests:/runner/e2e/agent/tests:ro
+      - ./agent/service-tests:/runner/e2e/agent/service-tests:ro
+      - ../files:/samples:ro
+      - ../e2e.config.ts:/runner/e2e.config.ts:ro
+      - ./agent/results:/runner/e2e/agent/results
+      - ${E2E_CA_PATH:?Required}:/certs/rootCA.pem:ro
+networks:
+  application:
+    external: true
+    name: ${E2E_NETWORK:?Required}

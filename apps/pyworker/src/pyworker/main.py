@@ -33,7 +33,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             logger.info("event=worker_stopped")
 
     app = FastAPI(
-        title="Modulon Python worker",
+        title="AEGIS Python worker",
         version="1.0",
         lifespan=lifespan,
         docs_url=None,

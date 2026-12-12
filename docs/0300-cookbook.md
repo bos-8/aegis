@@ -1,5 +1,5 @@
 ---
-brief: Router for practical setup and development recipes for the implemented Modulon PoC foundation.
+brief: Router for practical setup and development recipes for the implemented AEGIS prototype foundation.
 tags: [cookbook, development, overview]
 ---
 
@@ -11,7 +11,11 @@ Documentation follows the repository's English convention.
 
 | Recipe | Covers |
 | --- | --- |
+| [Agent GREEN/RED and chat feedback](0324-agent-green-red.md) | Runnable contest commands, isolated negative runs, live processing stages, Markdown and local personal address |
+| [Agent tools](0323-agent-tools.md) | Private record CRUD, owner/admin S3 tools, exact session-bound approvals, runtime limits and validation |
+| [Local guardrails](0322-local-guardrails.md) | Python CPU models, local PII/secret masking, NVIDIA checks, chat gates, offline acceptance and limitations |
 | [Browser E2E](0319-e2e.md) | Two-terminal Docker Playwright startup, smoke/full/table suites, per-run artifacts, cleanup, 504/429 diagnostics and recorded verification |
+| [Four-user agent E2E plan](0321-agent-safety-e2e.md) | Planned contest e2e runner, one ADMIN and three USERs, live journeys, green/red invariants, repetition, evidence and juror rehearsal |
 | [Local HTTPS and CA trust](0318-local-tls.md) | Certificate generation and public CA installation on Windows, Linux and macOS |
 | [S3 console](0317-s3-console.md) | Official authenticated SeaweedFS Admin UI, STORAGE configuration and DEV/QA commands |
 | [Web development](0301-web-development.md) | Workspace setup, DEV configuration, pages, UI components, PL/EN messages and checks |

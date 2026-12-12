@@ -8,7 +8,7 @@
   "eventsListeners": [
     "jboss-logging"
   ],
-  "displayName": "Modulon",
+  "displayName": "AEGIS",
   "enabled": true,
   "sslRequired": "external",
   "registrationAllowed": true,
@@ -26,7 +26,7 @@
   "clients": [
     {
       "clientId": "modulon-directory",
-      "name": "Modulon user directory (read only)",
+      "name": "AEGIS user directory (read only)",
       "protocol": "openid-connect",
       "enabled": true,
       "publicClient": false,
@@ -44,7 +44,7 @@
     },
     {
       "clientId": "modulon-web",
-      "name": "Modulon Web server-side OIDC",
+      "name": "AEGIS Web server-side OIDC",
       "protocol": "openid-connect",
       "enabled": true,
       "publicClient": false,
@@ -93,7 +93,7 @@
       },
       {
         "name": "SADMIN",
-        "description": "System administrator for the entire Modulon deployment.",
+        "description": "System administrator for the entire AEGIS deployment.",
         "attributes": {
           "level": [
             "90"

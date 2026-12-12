@@ -26,7 +26,7 @@ COPY . .
 RUN pnpm preferences:sync && pnpm build:database && pnpm build:queue && pnpm build:monitoring
 
 FROM backend-build AS web-build
-ARG APP_NAME=Modulon QA
+ARG APP_NAME=AEGIS QA
 ARG LANGUAGE_COOKIE_NAME=modulon_qa_locale
 ARG THEME_COOKIE_NAME=modulon_qa_theme
 ARG CONTRAST_COOKIE_NAME=modulon_qa_contrast

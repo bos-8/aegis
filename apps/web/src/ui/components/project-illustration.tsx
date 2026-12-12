@@ -1,4 +1,6 @@
-import { BoxSeam, FileEarmarkText, ListTask, ShieldLock, Window } from "react-bootstrap-icons";
+import { FileEarmarkText, ListTask, ShieldLock, Window } from "react-bootstrap-icons";
+import {PRODUCT_NAME} from "@/config/product";
+import {BrandLogo} from "./brand-logo";
 
 const modules = [
   { icon: ShieldLock, position: "left-[5%] top-[8%]", tone: "text-accent" },
@@ -33,8 +35,8 @@ export function ProjectIllustration() {
       </svg>
       <div className="absolute left-1/2 top-1/2 size-32 -translate-x-1/2 -translate-y-1/2 rounded-3xl border border-accent/20 bg-accent/10 rotate-12" />
       <div className="absolute left-1/2 top-1/2 flex size-28 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-3 rounded-2xl border border-accent bg-panel text-accent shadow-panel">
-        <BoxSeam className="size-10" />
-        <span className="text-[10px] font-bold tracking-[0.2em]">MODULON</span>
+        <BrandLogo mark className="size-12" />
+        <span className="text-[10px] font-bold tracking-[0.2em]">{PRODUCT_NAME}</span>
       </div>
       {modules.map(({ icon: Icon, position, tone }, index) => (
         <div key={index} className={`absolute flex h-[23%] w-[23%] flex-col items-center justify-center gap-3 rounded-xl border border-panel-border bg-panel shadow-panel ${position} ${tone}`}>

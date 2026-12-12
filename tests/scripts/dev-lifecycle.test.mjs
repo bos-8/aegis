@@ -52,16 +52,25 @@ test('one automatic start checks tools/config before installing, then prepares P
   }
 });
 
-test('legacy cold/warm aliases and restart share startup with existing images', async () => {
+test('legacy cold/warm aliases start infrastructure; restart only checks existing containers', async () => {
   for (const action of ['start', 'cold', 'warm', 'restart']) {
     const { calls, options } = workflow();
     await devWorkflow(action, undefined, options);
     assert.ok(calls.includes('install --frozen-lockfile --prefer-offline'));
     assert.ok(calls.includes('run pyworker:prepare'));
-    assert.ok(calls.includes('run dev:infra:up'));
-    assert.equal(calls.includes('run dev:infra:down'), action === 'restart');
+    assert.equal(calls.includes('run dev:infra:up'), action !== 'restart');
+    assert.equal(calls.includes('run check:containers'), action === 'restart');
+    assert.ok(!calls.includes('run dev:infra:down'));
     assert.ok(!calls.some(item => item.startsWith('clean-')));
   }
+});
+
+test('restart refuses unhealthy infrastructure without changing containers or launching host services', async () => {
+  const { calls, options } = workflow('run check:containers');
+  await assert.rejects(devWorkflow('restart', undefined, options));
+  assert.equal(calls.at(-1), 'run check:containers');
+  assert.ok(!calls.some(command => command.startsWith('run dev:infra:')));
+  assert.ok(!calls.includes('run dev:services'));
 });
 
 test('automatic workflow loads and reaches install from a fresh checkout with no node_modules', async t => {
@@ -108,7 +117,7 @@ test('component rebuilds never run migrations, seeds, a production Web build or 
 });
 
 test('clean and stop preserve Python and dependencies respectively; unknown actions cannot mutate anything', async () => {
-  for (const [action, expected] of [['clean', ['ports', 'clean-all']], ['stop', ['ports', 'run dev:infra:down']]]) {
+  for (const [action, expected] of [['clean', ['ports', 'clean-all']], ['stop', ['ports']]]) {
     const { calls, options } = workflow();
     await devWorkflow(action, undefined, options);
     assert.deepEqual(calls, expected);

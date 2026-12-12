@@ -1,4 +1,5 @@
 import "server-only";
+import { getChatModel } from "./claude-chat.ts";
 import { getDatabase } from "./database.ts";
 
 const settingsKey = "chat";
@@ -54,7 +55,6 @@ export async function activateLlmPrompt(actorUuid: string, uuid: string, expecte
   });
 }
 
-export function openAiConfigured() {
-  return ["OPENAI_API_KEY", "OPENAI_MODEL_INSTANT", "OPENAI_MODEL_THINKING"]
-    .every(name => Boolean(process.env[name]?.trim()));
+export function claudeConfigured() {
+  return Boolean(getChatModel("instant") && getChatModel("thinking"));
 }

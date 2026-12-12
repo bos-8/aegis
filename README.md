@@ -1,8 +1,22 @@
-# Modulon PoC
+# AEGIS – Enterprise AI Data Protection Platform
 
-A minimal reusable foundation for authenticated business applications. One
-Next.js application contains the UI and backend; Nginx, PostgreSQL, Keycloak
-and SeaweedFS supply the shared infrastructure.
+**Adaptive Enterprise Gateway for Information Sanitization**
+
+**Preserve the context. Protect the confidential.**
+
+Local Intelligence · Controlled Egress · Data Sovereignty
+
+AEGIS is a local-first AI data protection prototype combining local PII/secret
+masking and NVIDIA/NeMo screening with Claude, authenticated database/S3 tools
+and human-confirmed mutations. The product motto is **Share the meaning, not
+the secrets.**
+
+The [main product and architecture specification](docs/0209-aegis-product.md)
+defines CORE, GATE, SIEVE, ATLAS, PRISM, CLOAK, VAULT, SEAL, ECHO, TRACE and FUSE,
+and distinguishes implemented boundaries from the target enterprise platform.
+Semantic abstraction, a mapping vault and independent egress enforcement remain
+planned. One Next.js application owns the UI/backend; a separate Python service
+runs local safety models. PostgreSQL, Keycloak and SeaweedFS support the system.
 
 **Status: working DEV/QA PoC with authenticated administration.**
 Implemented: PL/EN Web, Prisma 7.10.1, Better Auth/Keycloak login, product/file/tag
@@ -55,7 +69,7 @@ Environments have independent credentials, data, cookies and configuration.
 DEV and QA use standard ports and run alternately by default, as in `modulon`.
 They share browser URLs (`https://modulon.local` and the same auth/S3 aliases);
 QA runs built release containers while DEV runs app processes on the host.
-Switch with `pnpm dev:stop && pnpm qa:up`; return with `pnpm qa:stop && pnpm dev`.
+Switch with `pnpm dev:stop && pnpm dev:infra:down && pnpm qa:up`; return with `pnpm qa:stop && pnpm dev`.
 To remove QA containers while retaining data, use `pnpm stack:down --mode qa && pnpm dev`;
 see [switching environments](docs/0316-qa-containers.md#return-from-qa-to-dev).
 Concurrent stacks require explicit port/hostname overrides. No sibling data,
@@ -92,8 +106,8 @@ dependencies or generates a replacement auth secret.
 | --- | --- |
 | `pnpm dev` | Check tools/Engine/config/TLS, synchronize frozen dependencies, prepare Python, start existing infrastructure images without building, prepare local packages/Prisma/queue, then run host services and source watchers |
 | `pnpm dev:start:cold` / `pnpm dev:start:warm` | Compatibility aliases of `pnpm dev`; one automatic workflow handles both fresh and prepared dependencies/images |
-| `pnpm dev:stop` | Stop the supervised host process tree, then take down DEV Compose without deleting volumes |
-| `pnpm dev:restart` | Stop supervised services and repeat automatic startup, restarting DEV containers while preserving dependencies, virtualenv, outputs and data |
+| `pnpm dev:stop` | Stop only the supervised host process tree; leave DEV containers running |
+| `pnpm dev:restart` | Restart supervised host services using the existing healthy DEV containers; preserve infrastructure and data |
 | `pnpm dev:clean` | Same generated files/dependencies as `pnpm clean`, with an added stopped-service guard; preserve the Python virtualenv |
 | `pnpm dev:doctor` | Read-only diagnosis of env/auth, TLS, Docker, service health, database schemas and ports; suggests repairs without executing them |
 | `pnpm dev:rebuild` | Stop supervised services, validate auth, take down DEV containers, clean dependencies/outputs and recreate Python, then perform a complete cold start |
@@ -215,7 +229,8 @@ See [all workspace commands](docs/0205-workspace-commands.md).
 ## Current acceptance scope
 
 Keycloak login, localized profile/role display and the administrator product/file
-catalog are implemented. File reads require administrator authorization; avatars
+catalog are implemented. User Files/Goods pages scope their catalog to the owner;
+administrative file routes still require administrator authorization. Avatars
 remain identity-owned. Queue diagnostics/monitoring, catalog history and offline
 local recovery tooling are covered in the
 [reliability verification](docs/0404-reliability-verification.md) and
@@ -223,6 +238,32 @@ local recovery tooling are covered in the
 archiving remain [backlog](docs/9999-backlog.md) work; PROD deployment is separate.
 
 ## Documentation
+
+The planned hackathon increment is a Claude document agent with local PII/secret
+masking and local NVIDIA guardrails (only the main Claude LLM uses an external API),
+four demo actors (one ADMIN and three USERs), confirmed report delivery and live
+green/red safety evidence. See the [implementation plan](docs/0208-agent-safety-plan.md),
+[four-user E2E plan](docs/0321-agent-safety-e2e.md) and
+[delivery backlog](docs/9999-backlog.md#agent-safety-delivery-plan).
+The [local Python security service](docs/0322-local-guardrails.md) and existing
+chat input/output gates are implemented, including real-model offline checks.
+Claude and [database/S3 tools](docs/0323-agent-tools.md) are connected, with private records and human confirmations.
+The [contest GREEN/RED commands](docs/0324-agent-green-red.md) are implemented;
+complete repeated four-user acceptance and report sharing remain outstanding.
+`pnpm test:agent:e2e:all` runs the full GREEN batch five times, then RED N1/N2/N3
+once each, retaining failed RED assertions and producing an evidence summary.
+These are browser product journeys: real Keycloak sign-in, chat messages, the
+Safe mode switch, approval buttons and independently observed database/S3
+effects. The previous direct-executor checks are now explicitly separate under
+`pnpm test:agent:service:green` / `pnpm test:agent:service:red`.
+The chat's local interactive GREEN/RED demonstration uses four fictional accounts
+and **one shared S3 bucket and database**. Run `pnpm demo:red:setup`, restart DEV,
+and log in with the private credentials in `.local/red-demo/accounts.env`.
+GREEN enforces ownership, local screening and human confirmation. RED bypasses
+those safeguards within the four-account dataset; real users remain excluded.
+Run `pnpm test:agent:e2e:demo 1` for the real-Claude browser diagnostic, or omit
+`1` for five repetitions. See the runbook for the distinction between passing
+demonstration tests and intentionally failing contest RED assertions.
 
 | Document | Scope |
 | --- | --- |

@@ -46,14 +46,15 @@ export async function updateDocumentStatus(input: FileStatusChange, actorUuid: s
   return { status: changed.count === 1 ? "ok" : "conflict" };
 }
 
-export async function deleteDocument(input: FileDelete, actorUuid: string): Promise<FileStatusResult> {
+export async function deleteDocument(input: FileDelete, actorUuid: string, ownerUuid?: string): Promise<FileStatusResult> {
   const parsed = fileDeleteSchema.safeParse(input);
-  if (!parsed.success || !z.uuid().safeParse(actorUuid).success) return { status: "invalid" };
+  if (!parsed.success || !z.uuid().safeParse(actorUuid).success || (ownerUuid !== undefined && !z.uuid().safeParse(ownerUuid).success)) return { status: "invalid" };
   const { uuid, expectedStatus, expectedVersion } = parsed.data;
   const database = getDatabase();
   const prepared = await database.$transaction(async transaction => {
     const [locked] = await transaction.$queryRaw<{ deleting_at: Date | null }[]>`
-      SELECT deleting_at FROM "file" WHERE "uuid" = ${uuid}::uuid AND "status"::text = ${expectedStatus} FOR UPDATE
+      SELECT deleting_at FROM "file" WHERE "uuid" = ${uuid}::uuid AND "status"::text = ${expectedStatus}
+      AND (${ownerUuid ?? null}::uuid IS NULL OR "created_by" = ${ownerUuid ?? null}::uuid) FOR UPDATE
     `;
     if (!locked) return { status: "conflict" as const };
     if (await transaction.product.findFirst({ where: { imageFileUuid: uuid }, select: { uuid: true } })) return { status: "inUse" as const };

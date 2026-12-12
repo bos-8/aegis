@@ -71,8 +71,9 @@ Save the command result alongside the reviewed report as operational evidence.
 Stop writers and the containers owning the persistent volumes first:
 
 ```powershell
-# DEV: stops the owned host processes and removes containers, preserving volumes.
+# DEV: stop host writers, then explicitly remove containers, preserving volumes.
 pnpm dev:stop
+pnpm dev:infra:down
 pnpm backup:create dev
 
 # Alternative for QA, including a separately enabled console:

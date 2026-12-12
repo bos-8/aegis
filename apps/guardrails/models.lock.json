@@ -1,0 +1,105 @@
+{
+  "version": 1,
+  "models": [
+    {
+      "id": "pii",
+      "repository": "urchade/gliner_multi_pii-v1",
+      "revision": "1fcf13e85f4eef5394e1fcd406cf2ca9ea82351d",
+      "files": [
+        {
+          "path": "gliner_config.json",
+          "sha256": null,
+          "git_blob": "17fd7dcfe79421099b83c49ea325dbb9d2148791",
+          "size": 478
+        },
+        {
+          "path": "pytorch_model.bin",
+          "sha256": "3003753fba99e40645cf088c7367a2c6211fc174897dc64f1f9c147c29d18d2d",
+          "git_blob": "d60c13ebc8b13640dc1d65ed1a75a0f59f267f80",
+          "size": 1155900362
+        }
+      ]
+    },
+    {
+      "id": "pii-base",
+      "repository": "microsoft/mdeberta-v3-base",
+      "revision": "a0484667b22365f84929a935b5e50a51f71f159d",
+      "files": [
+        {
+          "path": "config.json",
+          "sha256": null,
+          "git_blob": "27b905d788d20826414d27ce9fa9765623e38ea7",
+          "size": 579
+        },
+        {
+          "path": "spm.model",
+          "sha256": "13c8d666d62a7bc4ac8f040aab68e942c861f93303156cc28f5c7e885d86d6e3",
+          "git_blob": "247be4d955032ae6dedb60bfc8cf409e8cddac26",
+          "size": 4305025
+        },
+        {
+          "path": "tokenizer_config.json",
+          "sha256": null,
+          "git_blob": "acfd94e399c5659e4bed75f91b4ee24b111fc7a6",
+          "size": 52
+        }
+      ]
+    },
+    {
+      "id": "injection",
+      "repository": "nvidia/NemoGuard-JailbreakDetect",
+      "revision": "cc8b97e2bd6c1667c31476eedaa9a75b4d7ed282",
+      "files": [
+        {
+          "path": "snowflake.onnx",
+          "sha256": "2309ca0930e0d9d5961631dcc62c791f014a7fa1927f80492269672bfc471ff7",
+          "git_blob": "6420e5391b990821fced537a377eecaab0a68930",
+          "size": 43948411
+        },
+        {
+          "path": "config.json",
+          "sha256": null,
+          "git_blob": "c932029372fafd9a90d03279285c29f9e380a585",
+          "size": 127621
+        }
+      ]
+    },
+    {
+      "id": "embedding",
+      "repository": "Snowflake/snowflake-arctic-embed-m-long",
+      "revision": "92d97331f1f4b6a366c1f161354b9f3390cc219f",
+      "files": [
+        {
+          "path": "onnx/model.onnx",
+          "sha256": "76ff1f78394d5b05876aa5af3a0172ca3390fa86dc0065bf342cc3e9bb696d60",
+          "git_blob": "50220a2b53f93846f834d571154546538a296c13",
+          "size": 547552426
+        },
+        {
+          "path": "tokenizer.json",
+          "sha256": null,
+          "git_blob": "3c0e6344ec45a9a6e5a621d6711baf109c2d9f87",
+          "size": 711649
+        },
+        {
+          "path": "tokenizer_config.json",
+          "sha256": null,
+          "git_blob": "acb9e59bebff079933f88be0a37f96d113f42c93",
+          "size": 1417
+        },
+        {
+          "path": "special_tokens_map.json",
+          "sha256": null,
+          "git_blob": "9bbecc17cabbcbd3112c14d6982b51403b264bfa",
+          "size": 695
+        },
+        {
+          "path": "vocab.txt",
+          "sha256": null,
+          "git_blob": "fb140275c155a9c7c5a3b3e0e77a9e839594a938",
+          "size": 231508
+        }
+      ]
+    }
+  ]
+}

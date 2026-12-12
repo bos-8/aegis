@@ -1,5 +1,5 @@
 ---
-brief: License register for the minimal Modulon PoC stack and deployment tools.
+brief: License register for the minimal AEGIS prototype stack and deployment tools.
 tags: [licensing, dependencies, containers, distribution]
 ---
 
@@ -59,6 +59,7 @@ lawfully acquired. See [license guidance](0102-proprietary-license-guidance.md).
 | [node-postgres (`pg`)](https://github.com/brianc/node-postgres/blob/master/LICENSE) | PostgreSQL driver and connection pool | MIT | Prisma adapter dependency; also pinned directly at 8.23.1 in the queue package |
 | [pg-boss](https://github.com/timgit/pg-boss/blob/master/LICENSE) | Durable PostgreSQL jobs, retries and worker supervision | MIT | Pinned at 12.38.2 in `packages/queue`; installed package declares MIT |
 | [AWS SDK for JavaScript v3](https://github.com/aws/aws-sdk-js-v3/blob/main/LICENSE) | S3-compatible avatar storage | Apache-2.0 | Installed `@aws-sdk/client-s3` 3.1164.0; local package declares Apache-2.0; explicit local endpoint and credentials |
+| PDF.js / pdfjs-dist | Local browser PDF rendering and temporary text geometry | Apache-2.0 | Installed 6.5.438; preserve bundled LICENSE and notices; PDF data is parsed locally |
 | [sharp](https://github.com/lovell/sharp/blob/main/LICENSE) | Avatar validation, metadata stripping and WebP normalization | Apache-2.0 | Installed directly at 0.35.5; local package declares Apache-2.0; bundled libvips/codecs retain their separate terms |
 
 These rows cover the named libraries and identified core dependencies. They do

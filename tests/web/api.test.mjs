@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { getLiveness, getReadiness } from '../../apps/web/src/server/health.ts';
 import { jsonNoStore } from '../../apps/web/src/server/http.ts';
 import { API_ROUTES } from '../../apps/web/src/config/api-routes.ts';
-import { readOpenAiReply, streamOpenAiChat } from '../../apps/web/src/server/openai-chat.ts';
+import { readClaudeReply, streamClaudeChat, getChatModel } from '../../apps/web/src/server/claude-chat.ts';
 
 function providerStream(events) {
   const bytes = new TextEncoder().encode(events.map(event => `data: ${JSON.stringify(event)}\r\n\r\n`).join(''));
@@ -15,59 +15,90 @@ function providerStream(events) {
   });
 }
 
-test('chat streams reasoning and Unicode text, with an active prompt and file input', async t => {
+function events(reason = 'end_turn') {
+  return [
+    {type: 'message_start', message: {id: 'msg_test', model: 'claude-test-snapshot', usage: {input_tokens: 40, output_tokens: 0, cache_read_input_tokens: 5, cache_creation_input_tokens: 2}}},
+    {type: 'content_block_delta', index: 0, delta: {type: 'thinking_delta', thinking: 'Private reasoning must not be forwarded'}},
+    {type: 'content_block_delta', index: 1, delta: {type: 'text_delta', text: 'Zażółć'}},
+    {type: 'ping'},
+    {type: 'future_event'},
+    {type: 'content_block_delta', index: 1, delta: {type: 'text_delta', text: ' gęślą'}},
+    {type: 'message_delta', delta: {stop_reason: reason}, usage: {output_tokens: 20}},
+    {type: 'message_stop'},
+  ];
+}
+
+test('Claude sends checked text, streams Unicode and records provider usage without thinking content', async t => {
   assert.equal(API_ROUTES.chat, '/api/v1/chat');
   const deltas = [];
   t.mock.method(globalThis, 'fetch', async (url, init) => {
-    assert.equal(url, 'https://api.openai.com/v1/responses');
-    assert.equal(init.headers.Authorization, 'Bearer test-key');
+    assert.equal(url, 'https://api.anthropic.com/v1/messages');
+    assert.equal(init.headers['x-api-key'], 'synthetic-key');
+    assert.equal(init.redirect, 'error');
     const payload = JSON.parse(init.body);
-    assert.deepEqual(payload.reasoning, { effort: 'medium', summary: 'auto' });
-    assert.equal(payload.instructions, 'Test instructions');
-    assert.equal(payload.store, false);
+    assert.deepEqual(payload.thinking, {type: 'adaptive'});
+    assert.deepEqual(payload.output_config, {effort: 'medium'});
+    assert.equal(payload.system, 'Checked instructions');
     assert.equal(payload.stream, true);
-    assert.deepEqual(payload.input, [
-      { role: 'assistant', content: 'Earlier answer' },
-      { role: 'user', content: [
-        { type: 'input_text', text: 'Summarize the attachment' },
-        { type: 'input_file', filename: 'notes.txt', file_data: 'data:text/plain;base64,YQ==' },
-      ] },
-    ]);
-    return new Response(providerStream([
-      { type: 'response.reasoning_summary_text.delta', delta: 'Plan' },
-      { type: 'response.output_text.delta', delta: 'Zażółć' },
-      { type: 'response.output_text.delta', delta: ' gęślą' },
-      { type: 'response.completed', response: {
-        id: 'resp_test', model: 'test-model-snapshot', service_tier: 'default',
-        usage: { input_tokens: 40, output_tokens: 20, total_tokens: 60,
-          input_tokens_details: { cached_tokens: 0 }, output_tokens_details: { reasoning_tokens: 12 } },
-      } },
-    ]));
+    assert.deepEqual(payload.messages, [{role: 'user', content: 'Checked extracted document'}]);
+    assert.equal(payload.tools, undefined);
+    return new Response(providerStream(events()));
   });
-  const { content, generation } = await streamOpenAiChat({
-    key: 'test-key', model: 'test-model', mode: 'thinking', instructions: 'Test instructions', promptVersion: 3,
-    context: [
-      { role: 'assistant', content: 'Earlier answer', attachments: [] },
-      { role: 'user', content: 'Summarize the attachment', attachments: [{ name: 'notes.txt', content: Uint8Array.of(97) }] },
-    ],
+  const {content, generation} = await streamClaudeChat({
+    key: 'synthetic-key', model: 'claude-test', mode: 'thinking', instructions: 'Checked instructions', promptVersion: 3,
+    context: [{role: 'user', content: 'Checked extracted document', attachments: []}],
     signal: AbortSignal.timeout(2000), onDelta: (...delta) => deltas.push(delta),
   });
-  assert.deepEqual(deltas, [['summary', 'Plan'], ['text', 'Zażółć'], ['text', ' gęślą']]);
   assert.equal(content, 'Zażółć gęślą');
-  const { firstTextMs, totalMs, ...metadata } = generation;
+  assert.deepEqual(deltas, [['text', 'Zażółć'], ['text', ' gęślą']]);
+  const {firstTextMs, totalMs, ...metadata} = generation;
   assert.ok(firstTextMs >= 0 && totalMs >= firstTextMs);
   assert.deepEqual(metadata, {
-    model: 'test-model-snapshot', requestedModel: 'test-model', responseId: 'resp_test', serviceTier: 'default',
-    promptVersion: 3, effort: 'medium', summaryMode: 'auto', outputLimit: 8192,
-    usage: { input: 40, output: 20, total: 60, cached: 0, cacheWrite: null, reasoning: 12 },
+    provider: 'anthropic', model: 'claude-test-snapshot', requestedModel: 'claude-test', responseId: 'msg_test',
+    promptVersion: 3, effort: 'medium', summaryMode: null, outputLimit: 8192, serviceTier: null,
+    usage: {input: 47, output: 20, total: 67, cached: 5, cacheWrite: 2, reasoning: null},
   });
 });
 
-test('chat does not treat a disconnected or incomplete stream as a finished reply', async () => {
-  const partial = { type: 'response.output_text.delta', delta: 'Partial' };
-  for (const events of [[partial], [partial, { type: 'response.incomplete' }]]) {
-    await assert.rejects(readOpenAiReply(providerStream(events), () => {}), { status: 'incomplete' });
+test('Claude instant mode disables thinking and rejects binary attachments before fetch', async t => {
+  t.mock.method(globalThis, 'fetch', async (_url, init) => {
+    const payload = JSON.parse(init.body);
+    assert.deepEqual(payload.thinking, {type: 'disabled'});
+    assert.equal(payload.output_config, undefined);
+    return new Response(providerStream(events()));
+  });
+  const request = {key: 'synthetic', model: 'claude-test', mode: 'instant', instructions: 'Checked', promptVersion: 1,
+    context: [{role: 'user', content: 'Checked', attachments: []}], signal: AbortSignal.timeout(2000), onDelta: () => {}};
+  await streamClaudeChat(request);
+  t.mock.method(globalThis, 'fetch', () => assert.fail('Binary must not leave the local gate'));
+  await assert.rejects(streamClaudeChat({...request, context: [{role: 'user', content: 'Raw', attachments: [{name: 'notes.txt', content: Uint8Array.of(97)}]}]}), {status: 'unsupportedFile'});
+});
+
+test('Claude incomplete, token-limited, tool and error streams are not accepted as completed replies', async () => {
+  for (const stream of [events().slice(0, -1), events('max_tokens'), events('tool_use'), [...events().slice(0, 3), {type: 'error', error: {type: 'overloaded_error'}}]]) {
+    await assert.rejects(readClaudeReply(providerStream(stream), () => {}), error => ['incomplete', 'providerUnavailable'].includes(error.status));
   }
+});
+
+test('Claude HTTP failures expose only typed statuses without provider response bodies', async t => {
+  for (const [status, expected] of [[401, 'providerRejected'], [429, 'providerLimit'], [529, 'providerUnavailable']]) {
+    t.mock.method(globalThis, 'fetch', async () => new Response('private response body', {status}));
+    await assert.rejects(streamClaudeChat({key: 'synthetic', model: 'claude-test', mode: 'instant', instructions: 'Checked', promptVersion: 1,
+      context: [{role: 'user', content: 'Checked', attachments: []}], signal: AbortSignal.timeout(2000), onDelta: () => {}}),
+      error => error.status === expected && !error.message.includes('private'));
+    t.mock.restoreAll();
+  }
+});
+
+test('Claude model selection never falls back to OpenAI configuration', t => {
+  for (const key of ['ANTHROPIC_API_KEY', 'ANTHROPIC_MODEL_INSTANT', 'ANTHROPIC_MODEL_THINKING']) {
+    const previous = process.env[key]; delete process.env[key];
+    t.after(() => previous === undefined ? delete process.env[key] : process.env[key] = previous);
+  }
+  assert.equal(getChatModel('instant'), null);
+  process.env.ANTHROPIC_API_KEY = 'synthetic'; process.env.ANTHROPIC_MODEL_INSTANT = 'claude-instant';
+  assert.deepEqual(getChatModel('instant'), {key: 'synthetic', model: 'claude-instant'});
+  assert.equal(getChatModel('thinking'), null);
 });
 
 test('session clients share the auth API namespace and current endpoint contracts', () => {

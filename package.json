@@ -1,5 +1,5 @@
 {
-  "name": "modulon-poc",
+  "name": "aegis",
   "version": "0.1.0",
   "private": true,
   "description": "Minimal reusable PoC with Next.js, PostgreSQL, Keycloak and SeaweedFS.",
@@ -165,9 +165,32 @@
     "test:e2e:report": "playwright show-report e2e/report",
     "test:e2e:typecheck": "pnpm --filter ./apps/web exec tsc -p ../../e2e/tsconfig.json",
     "dev:watch": "pnpm -r --parallel --stream --reporter=append-only --filter ./packages/database --filter ./packages/queue --filter ./packages/monitoring run dev:watch",
-    "test:e2e:tables": "pnpm build:database && node scripts/e2e.mjs --tables"
+    "test:e2e:tables": "pnpm build:database && node scripts/e2e.mjs --tables",
+    "guardrails:setup": "node scripts/guardrails.mjs setup",
+    "guardrails:up": "node scripts/guardrails.mjs up",
+    "guardrails:down": "node scripts/guardrails.mjs down",
+    "guardrails:status": "node scripts/guardrails.mjs status",
+    "test:guardrails": "node scripts/guardrails.mjs test",
+    "test:guardrails:offline": "node scripts/guardrails.mjs offline",
+    "lint:guardrails": "node scripts/guardrails.mjs lint",
+    "test:agent:integration": "pnpm build:database && node --conditions=react-server tests/database/agent-tools.integration.mjs",
+    "test:agent:live": "pnpm build:database && node --conditions=react-server tests/database/agent-tools.integration.mjs --live",
+    "test:e2e:agent": "pnpm build:database && node scripts/e2e.mjs --agent",
+    "test:agent:e2e:green": "pnpm build:database && node --conditions=react-server scripts/agent-e2e.mjs green",
+    "test:agent:e2e:red": "pnpm build:database && node --conditions=react-server scripts/agent-e2e.mjs red",
+    "test:agent:e2e:chat": "pnpm build:database && node --conditions=react-server scripts/agent-e2e.mjs green --chat",
+    "demo:red:setup": "pnpm build:database && node --conditions=react-server scripts/red-demo.mjs setup",
+    "test:agent:e2e:demo": "node scripts/red-demo-test.mjs",
+    "test:agent:demo:integration": "node --conditions=react-server tests/database/red-demo.integration.mjs",
+    "test:agent:e2e:all": "pnpm build:database && node scripts/agent-e2e-suite.mjs",
+    "test:agent:service:green": "pnpm build:database && node --conditions=react-server scripts/agent-service-check.mjs green",
+    "test:agent:service:red": "pnpm build:database && node --conditions=react-server scripts/agent-service-check.mjs red",
+    "test:agent:e2e:journeys": "pnpm build:database && node --conditions=react-server scripts/agent-e2e.mjs green --journeys",
+    "test:agent:e2e:pdf": "pnpm build:database && node --conditions=react-server scripts/agent-e2e.mjs green --pdf"
   },
   "devDependencies": {
-    "@playwright/test": "1.66.0"
+    "@e2e-dev/web": "0.17.2",
+    "@playwright/test": "1.66.0",
+    "e2e": "0.26.1"
   }
 }

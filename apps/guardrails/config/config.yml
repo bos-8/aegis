@@ -1,0 +1,13 @@
+models: []
+rails:
+  input:
+    flows:
+      - local injection check
+  output:
+    flows:
+      - local injection check
+  dialog:
+    single_call:
+      enabled: false
+tracing:
+  enabled: false

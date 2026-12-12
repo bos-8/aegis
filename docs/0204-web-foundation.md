@@ -33,7 +33,7 @@ The sibling Web foundation was ported with these boundaries:
 - `src/app/api`: public API discovery at `/api`, with `/api/v1/health/live` and
   `/api/v1/health/ready` as process/config checks only. They do not
   report PostgreSQL, Keycloak or S3 health.
-- Branding assets, the favicon copied from Modulon at `src/app/favicon.ico`,
+- Branding assets, the supplied AEGIS SVG logos and derived favicon at `src/app/favicon.ico`,
   and the repository's exact license text at `/LICENSE.md`.
 
 The source `auth-button`, auth config, Valkey adapters, auth client and auth

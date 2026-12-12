@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
 import { requireAdminAccess } from "@/server/auth/admin-access";
-import { openAiConfigured, readLlmSettings } from "@/server/llm-settings";
+import { claudeConfigured, readLlmSettings } from "@/server/llm-settings";
 import { Heading } from "@/ui/basic";
 import { LlmSettingsForm } from "./settings-form";
 
@@ -16,7 +16,7 @@ async function Content() {
       <Heading level={2} className="text-xl">{t("title")}</Heading>
       <p className="mt-1 text-sm text-muted-foreground">{t("description")}</p>
     </div>
-    <LlmSettingsForm initial={settings} configured={openAiConfigured()} />
+    <LlmSettingsForm initial={settings} configured={claudeConfigured()} />
   </article>;
 }
 

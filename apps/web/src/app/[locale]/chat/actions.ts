@@ -1,5 +1,6 @@
 "use server";
 
+import {redDemoAvailable} from "@/server/red-demo-config";
 import { z } from "zod";
 import { LOGGED_ACCESS } from "@/schemas/access";
 import { chatTitleSchema } from "@/schemas/chat";
@@ -20,10 +21,10 @@ export async function loadChatHistory(offset: number) {
   });
 }
 
-export async function openChat(uuid: string) {
+export async function openChat(uuid: string, includeRed=false) {
   return withChatOwner(async owner => {
     if (!z.uuid().safeParse(uuid).success) return { status: "invalid" as const };
-    const chat = await readChat(owner, uuid);
+    const chat = await readChat(owner, uuid, includeRed===true && redDemoAvailable(owner));
     return chat ? { status: "ok" as const, chat } : { status: "missing" as const };
   });
 }

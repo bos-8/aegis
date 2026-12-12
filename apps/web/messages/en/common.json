@@ -67,7 +67,7 @@
       "accessDenied": "Access denied",
       "users": "Users",
       "files": "Files",
-      "products": "Products",
+      "products": "Goods",
       "tags": "Tags",
       "queue": "Queue",
       "settings": "Settings",
@@ -79,7 +79,7 @@
       "loadingPreferences": "Loading preferences…"
     },
     "footer": {
-      "description": "A shared foundation for business applications.",
+      "description": "AEGIS – local data protection for AI integrations.",
       "license": "License",
       "backToTop": "Back to top",
       "version": "Version {version}",
@@ -126,8 +126,8 @@
       "llm": {
         "title": "System prompt configuration",
         "description": "Manage the shared system prompt for the chat assistant.",
-        "configured": "OpenAI variables are configured.",
-        "missingConfig": "OpenAI variables are incomplete.",
+        "configured": "Claude variables are configured.",
+        "missingConfig": "Claude variables are incomplete.",
         "prompt": "System prompt",
         "promptHint": "These instructions are intended for every conversation once generation is connected. Maximum 16,000 characters.",
         "revision": "Revision {revision, number} · {date}",
@@ -999,6 +999,27 @@
       "pagination": "User list pages",
       "previous": "Previous",
       "next": "Next"
+    },
+    "workspace": {
+      "products": "Goods",
+      "files": "Files",
+      "ownership": "You see your own resources. Administrators can access all resources.",
+      "name": "Name",
+      "description": "Description",
+      "price": "Price (PLN)",
+      "create": "Create item",
+      "created": "Item created.",
+      "saving": "Saving…",
+      "failed": "The operation failed. Check the values and try again.",
+      "chooseFile": "Choose file (up to 8 MiB)",
+      "upload": "Upload file",
+      "uploading": "Uploading…",
+      "uploaded": "File uploaded.",
+      "size": "Size",
+      "access": "AI access",
+      "aiAllowed": "Allowed",
+      "private": "Private",
+      "empty": "No entries."
     }
   }
 }

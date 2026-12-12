@@ -57,7 +57,7 @@ accounts or resetting existing secrets on startup.
 
 Version custom login/account themes under
 `infra/local/keycloak/themes/modulon`, package them in the Keycloak image and
-select them in the application realm. Use Modulon branding, PL/EN messages and
+select them in the application realm. Use AEGIS branding, PL/EN messages and
 light/dark/system preferences. Review compatibility against the pinned Keycloak
 version; a custom Admin Console theme is outside the baseline.
 

@@ -1,5 +1,5 @@
 ---
-brief: Root pnpm workspace, Web/check/test commands and local Docker aliases for Modulon PoC.
+brief: Root pnpm workspace, Web/check/test commands and local Docker aliases for AEGIS prototype.
 tags: [architecture, workspace, pnpm, development, tooling]
 ---
 
@@ -35,8 +35,8 @@ health and incident diagnostics, use the [local runbook](0401-local-operations.m
 | --- | --- |
 | `pnpm dev` | Automatic tool/Engine/config/TLS checks, frozen cached installation, Python preparation, existing infrastructure images with --no-build and health wait, then local Prisma/queue preparation, host services and package watchers |
 | `pnpm dev:start:cold` / `pnpm dev:start:warm` | Compatibility aliases of the same automatic `pnpm dev` workflow |
-| `pnpm dev:stop` | Stop the owned host process tree and DEV Compose; preserve volumes |
-| `pnpm dev:restart` | Stop owned host services and repeat automatic startup, taking down/restarting Docker without cleaning data |
+| `pnpm dev:stop` | Stop only the owned host process tree; leave DEV containers running |
+| `pnpm dev:restart` | Restart owned host services using existing healthy DEV containers; leave infrastructure running |
 | `pnpm dev:rebuild` | Stop owned services, validate auth, clean JS outputs/dependencies and Python virtualenv/caches, then perform a cold start |
 | `pnpm dev:clean` | Guard stopped host ports, then run the same cleanup as `clean`; preserve Python virtualenv |
 | `pnpm dev:infra:delate` / `pnpm dev:infra:delete` | Permanently delete DEV infrastructure containers and all three owned data volumes; preserve host processes, env and certificates |
@@ -225,5 +225,20 @@ See [history and recovery](0403-data-recovery.md) for prerequisites and recovery
 acceptance, and [reliability verification](0404-reliability-verification.md) for
 browser setup and the audit scope. These commands do not enable the deferred
 [30-day trash processor](9999-backlog.md).
+
+## Local privacy and injection service
+
+| Command | Effect |
+| --- | --- |
+| `pnpm guardrails:setup` | Build pinned Python CPU image and provision verified local model artifacts |
+| `pnpm guardrails:up` | Start isolated models plus loopback HTTP gateway; configure private host Web connection |
+| `pnpm guardrails:status` | Show this dedicated project's containers |
+| `pnpm guardrails:down` | Remove this dedicated project's containers while retaining local model files |
+| `pnpm test:guardrails` | Python boundary, privacy and gateway unit tests without networking |
+| `pnpm lint:guardrails` | Service Python lint in its pinned runtime |
+| `pnpm test:guardrails:offline` | Real-model acceptance with Docker networking disabled |
+
+See [local guardrails](0322-local-guardrails.md) for setup, limits and current
+Claude integration scope. `pnpm dev:stop` does not remove these containers.
 
 [Back to architecture](0200-architecture.md)

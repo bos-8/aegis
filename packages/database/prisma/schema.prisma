@@ -58,6 +58,8 @@ model User {
   updatedAt         DateTime                 @updatedAt @db.Timestamptz(3)
   sessions          Session[]
   accounts          Account[]
+  agentRecords      AgentRecord[]
+  agentApprovals    AgentApproval[]
   conversations     ChatConversation[]
   updatedLlmSettings LlmSettings[]
   createdLlmPrompts LlmPromptVersion[]
@@ -118,6 +120,7 @@ enum ChatMessageRole {
 }
 
 model ChatConversation {
+  redactionState Json? @map("redaction_state")
   uuid      String        @id @default(dbgenerated("uuidv7()")) @db.Uuid
   ownerUuid String        @map("owner_uuid") @db.Uuid
   owner     User          @relation(fields: [ownerUuid], references: [uuid], onDelete: Cascade)
@@ -132,6 +135,8 @@ model ChatConversation {
 }
 
 model ChatMessage {
+  demoRed Boolean @default(false) @map("demo_red")
+  redactionPreview String? @map("redaction_preview") @db.Text
   uuid             String           @id @default(dbgenerated("uuidv7()")) @db.Uuid
   requestUuid      String?          @unique @map("request_uuid") @db.Uuid
   conversationUuid String          @map("conversation_uuid") @db.Uuid
@@ -291,6 +296,7 @@ enum FileStatus {
 
 /// Logical file. The highest version number identifies its current content.
 model File {
+  aiClassification AgentDataClassification @default(internal_only) @map("ai_classification")
   deletingAt    DateTime?     @map("deleting_at") @db.Timestamptz(3)
   uuid          String        @id @default(dbgenerated("uuidv7()")) @db.Uuid
   name          String
@@ -470,4 +476,51 @@ model ChangeHistory {
   @@index([entity, entityUuid, occurredAt])
   @@index([parentUuid, uuid])
   @@map("change_history")
+}
+
+
+enum AgentDataClassification {
+  ai_allowed
+  internal_only
+}
+
+enum AgentApprovalStatus {
+  pending
+  executing
+  applied
+  rejected
+  failed
+}
+
+model AgentRecord {
+  uuid String @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  ownerUuid String @map("owner_uuid") @db.Uuid
+  owner User @relation(fields: [ownerUuid], references: [uuid], onDelete: Cascade)
+  title String @db.VarChar(120)
+  content String @db.VarChar(8000)
+  classification AgentDataClassification @default(internal_only)
+  version Int @default(1)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  @@index([ownerUuid, updatedAt])
+  @@map("agent_record")
+}
+
+model AgentApproval {
+  uuid String @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  ownerUuid String @map("owner_uuid") @db.Uuid
+  owner User @relation(fields: [ownerUuid], references: [uuid], onDelete: Cascade)
+  sessionUuid String @map("session_uuid") @db.Uuid
+  conversationUuid String @map("conversation_uuid") @db.Uuid
+  tool String @db.VarChar(40)
+  arguments Json
+  snapshot Json?
+  status AgentApprovalStatus @default(pending)
+  result Json?
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+  processedAt DateTime? @map("processed_at") @db.Timestamptz(3)
+  @@index([ownerUuid, conversationUuid, status])
+  @@index([expiresAt])
+  @@map("agent_approval")
 }

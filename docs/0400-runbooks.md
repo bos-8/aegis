@@ -1,5 +1,5 @@
 ---
-brief: Router for operating and troubleshooting the current local Modulon PoC setup.
+brief: Router for operating and troubleshooting the current local AEGIS prototype setup.
 tags: [runbook, operations, overview]
 ---
 

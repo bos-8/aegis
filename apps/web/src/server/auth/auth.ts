@@ -20,7 +20,7 @@ const profileSchema = z.object({ sub: z.uuid(), email: z.email(), email_verified
 /** Dependencies are explicit so the complete OIDC flow can be tested on disposable services. */
 export function createAuth(config: AuthConfig, database: PrismaClient, directory: IdentityDirectory = keycloakDirectory(config)) {
   return betterAuth({
-    appName: "Modulon PoC", baseURL: config.AUTH_BASE_URL, basePath: API_ROUTES.auth, secret: config.AUTH_SECRET,
+    appName: "AEGIS", baseURL: config.AUTH_BASE_URL, basePath: API_ROUTES.auth, secret: config.AUTH_SECRET,
     trustedOrigins: [config.AUTH_BASE_URL], database: identityAdapter(database, directory),
     onAPIError: { errorURL: `${config.AUTH_BASE_URL}/pl?auth=unavailable` },
     emailAndPassword: { enabled: false },

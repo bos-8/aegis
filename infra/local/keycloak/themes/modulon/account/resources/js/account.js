@@ -2,6 +2,10 @@ import { installAvatarUpload } from './avatar.js?v=2';
 
 const { PREFERENCE_COOKIE_NAMES, isPreferenceCookieName, readBrowserCookie, readPreferenceCookie, persistPreferenceCookie, removePreferenceCookie } = globalThis.ModulonPreferenceCookies;
 const root = document.documentElement;
+const favicon = document.querySelector('link[rel~="icon"]') || document.createElement('link');
+favicon.rel = 'icon';
+favicon.href = new URL('../img/favicon.png', import.meta.url).href;
+if (!favicon.parentNode) document.head.appendChild(favicon);
 const requestedCookie = new URL(import.meta.url).searchParams.get('cookieName');
 const cookieName = isPreferenceCookieName(requestedCookie || "") ? requestedCookie : PREFERENCE_COOKIE_NAMES.theme;
 const modes = ['system', 'dark', 'light'];
@@ -37,9 +41,9 @@ const button = document.createElement('button');
 button.type = 'button';
 button.id = 'mod-account-theme';
 function renderLogo() {
-  const file = root.dataset.theme === 'dark' ? 'ModulonDark.svg' : 'Modulon.svg';
+  const file = root.dataset.theme === 'dark' ? 'AEGIS-logo-dark.svg' : 'AEGIS-logo-light.svg';
   const source = new URL(`../img/${file}`, import.meta.url).href;
-  document.querySelectorAll('#app img[src$="/Modulon.svg"], #app img[src$="/ModulonDark.svg"]').forEach(logo => {
+  document.querySelectorAll('#app img[src$="/AEGIS-logo-light.svg"], #app img[src$="/AEGIS-logo-dark.svg"]').forEach(logo => {
     if (logo.src !== source) logo.src = source;
   });
 }

@@ -24,6 +24,7 @@ To switch from DEV, run from the repository root:
 
 ```powershell
 pnpm dev:stop
+pnpm dev:infra:down
 pnpm qa:up
 pnpm qa:status
 ```
@@ -54,7 +55,7 @@ after QA shutdown succeeds. If the optional QA S3 console was started separately
 stop it first with `pnpm s3console:stop --mode qa` to release its listener too.
 `qa:stop` stops services; `stack:down --mode qa` removes the main QA containers.
 Neither command deletes database or storage volumes. Re-entering QA still uses
-`pnpm dev:stop && pnpm qa:up` and the same `https://modulon.local` browser origin.
+`pnpm dev:stop && pnpm dev:infra:down && pnpm qa:up` and the same `https://modulon.local` browser origin.
 
 Use the pnpm wrappers for QA operations. They derive encoded database URLs in
 memory; raw Compose commands with only `.env.qa` lack required

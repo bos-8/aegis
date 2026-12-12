@@ -1,0 +1,8 @@
+define bot refuse to respond
+  "Blocked by local policy."
+
+define subflow local injection check
+  $result = execute local_injection_check
+  if $result.is_blocked
+    bot refuse to respond
+    stop

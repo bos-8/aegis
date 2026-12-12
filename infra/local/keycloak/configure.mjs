@@ -118,6 +118,6 @@ async function main() {
       await api('POST', `${route}/clients/${encode(clientId)}/scope-mappings/clients/${encode(management.id)}`, permissions);
     }
   }
-  console.log('Modulon realm, application roles, read-only directory client and login/account themes configured. Existing users and secrets preserved.');
+  console.log('AEGIS realm, application roles, read-only directory client and login/account themes configured. Existing users and secrets preserved.');
 }
 main().catch(error => { console.error(error.message); process.exitCode = 1; });

@@ -13,7 +13,7 @@
   --mod-success: #15803d;
   --mod-error: #b91c1c;
   --mod-image: url('../img/bg_light.png');
-  --mod-logo: url('../img/Modulon.svg');
+  --mod-logo: url('../img/AEGIS-logo-light.svg');
 }
 :root[data-theme='dark'] {
   color-scheme: dark;
@@ -26,7 +26,7 @@
   --mod-accent: #60a5fa; --mod-success: #4ade80;
   --mod-error: #fca5a5;
   --mod-image: url('../img/bg_dark.png');
-  --mod-logo: url('../img/ModulonDark.svg');
+  --mod-logo: url('../img/AEGIS-logo-dark.svg');
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
@@ -34,7 +34,7 @@
     --mod-bg: #070b12; --mod-card: rgb(0 0 0 / 76%); --mod-text: #ededed; --mod-ring: #d4d4d4; --mod-control: #171717; --mod-accent-text: #0a0a0a;
     --mod-muted: #a3a3a3; --mod-border: #404040; --mod-input: #0a0a0a;
     --mod-accent: #60a5fa; --mod-success: #4ade80; --mod-error: #fca5a5; --mod-image: url('../img/bg_dark.png');
-    --mod-logo: url('../img/ModulonDark.svg');
+    --mod-logo: url('../img/AEGIS-logo-dark.svg');
   }
 }
 .login-pf, .login-pf body { background: var(--mod-bg); }

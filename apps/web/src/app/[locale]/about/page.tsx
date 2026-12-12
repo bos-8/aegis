@@ -3,6 +3,7 @@ import { ArrowDown, ArrowRight, BoxSeam, Check2, Check2Circle, Cloud, Cpu, Datab
 import { Link } from "@/i18n/navigation";
 import { Badge, Heading, Text } from "@/ui/basic";
 import { ProjectIllustration } from "@/ui/components/project-illustration";
+import {AEGIS_COMPONENTS, PRODUCT_FULL_NAME} from "@/config/product";
 
 const features = [
   { key: "identity", icon: ShieldLock, tone: "text-accent", surface: "bg-accent/10" },
@@ -75,6 +76,20 @@ export default async function AboutPage() {
               <Heading level={3} className="text-base">{t(`idea.${key}.title`)}</Heading>
               <Text className="mt-2 text-sm text-muted-foreground">{t(`idea.${key}.description`)}</Text>
             </div>)}
+          </div>
+        </section>
+
+        <section aria-labelledby="about-ecosystem">
+          <SectionHeading id="about-ecosystem" label={PRODUCT_FULL_NAME} title={t("ecosystem.title")} description={t("ecosystem.description")} />
+          <div className="mt-6 overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead><tr className="border-b border-border"><th scope="col" className="p-3">{t("ecosystem.component")}</th><th scope="col" className="p-3">{t("ecosystem.responsibility")}</th><th scope="col" className="p-3">{t("ecosystem.status")}</th></tr></thead>
+              <tbody>{AEGIS_COMPONENTS.map(component => <tr key={component.id} className="border-b border-border align-top">
+                <th scope="row" className="p-3 font-semibold">AEGIS {component.name}<span className="mt-1 block text-xs font-normal text-muted-foreground">{component.expansion}</span></th>
+                <td className="p-3">{t(`ecosystem.${component.id}`)}</td>
+                <td className="p-3 text-xs text-muted-foreground">{t(`ecosystem.${component.status}`)}</td>
+              </tr>)}</tbody>
+            </table>
           </div>
         </section>
 

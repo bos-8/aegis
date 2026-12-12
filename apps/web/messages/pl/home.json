@@ -1,8 +1,8 @@
 {
   "home": {
-    "title": "Wspólny rdzeń aplikacji",
-    "description": "Logowanie, pliki i zadania w jednym miejscu.",
-    "eyebrow": "Proof of concept",
+    "title": "AEGIS",
+    "description": "Zachowaj kontekst. Chroń informacje poufne. Lokalne modele sprawdzają i maskują dane przed użyciem Claude.",
+    "eyebrow": "Enterprise AI Data Protection Platform",
     "about": "O projekcie",
     "team": "Poznaj zespół",
     "capabilities": {
@@ -12,16 +12,16 @@
         "description": "Sesje i kontrola dostępu."
       },
       "documents": {
-        "title": "Pliki i dokumenty",
-        "description": "Przesyłanie, wersje i pobieranie."
+        "title": "Lokalna ochrona danych",
+        "description": "Wykrywanie PII, maskowanie i kontrola dokumentów."
       },
       "interface": {
-        "title": "Twój interfejs",
-        "description": "Język, motyw i kontrast."
+        "title": "Bezpieczny czat",
+        "description": "Claude, Markdown i widoczne etapy kontroli."
       },
       "tasks": {
-        "title": "Zadania w tle",
-        "description": "Kolejka i podgląd postępu."
+        "title": "Kontrolowane działania",
+        "description": "Narzędzia bazy i S3 z potwierdzaniem zmian."
       }
     },
     "access": {

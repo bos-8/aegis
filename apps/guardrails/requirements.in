@@ -1,0 +1,11 @@
+# Isolated Python 3.13/Linux CPU environment; do not install into pyworker/.venv.
+fastapi==0.168.0
+uvicorn==0.56.0
+nemoguardrails==0.25.0
+gliner==0.2.30
+presidio-analyzer==2.2.366
+onnxruntime==1.32.0
+httpx==0.29.0
+ruff==0.17.7
+sentencepiece==0.2.1
+pypdf==7.3.1

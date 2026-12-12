@@ -1,0 +1,21 @@
+.workspace{display:flex;flex:1;min-height:0;min-width:0;flex-direction:column}
+.body{display:grid;grid-template-columns:minmax(0,1fr) 17rem;gap:1rem;overflow:auto;min-height:0;padding:1rem}
+.pages{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1rem;align-items:start;min-width:0}
+.page{position:relative;background:#fff;isolation:isolate;color:#111;box-shadow:0 1px 5px #0003}
+.page canvas{display:block;width:100%;height:auto}
+.overlay{position:absolute;background:transparent;border:1px solid #d59a13;cursor:pointer;padding:0;z-index:2;min-height:2px;color:transparent;overflow:hidden}
+.overlay[data-active=true]{outline:3px solid #16a34a;outline-offset:2px;background:#16a34a18;z-index:4}
+.redacted .overlay{border-color:transparent}
+.redacted .overlay[data-active=true]{border-color:#16a34a}
+.token{background:white!important;color:#111;font:600 9px ui-monospace,monospace;white-space:nowrap;line-height:1}
+.list{min-width:0;align-self:start;position:sticky;top:0;max-height:70dvh;overflow:auto}
+.entry{display:grid;gap:.3rem;width:100%;text-align:left;border:1px solid var(--color-border);border-radius:.5rem;padding:.65rem;overflow-wrap:anywhere;font-size:.75rem}
+.entry[data-active=true]{outline:2px solid #16a34a;background:#16a34a10}
+/* PDF.js TextLayer geometry (Mozilla Foundation, Apache-2.0). Temporary only;
+   removed before either preview becomes ready or accessible. */
+.textLayer{position:absolute;inset:0;overflow:clip;line-height:1;letter-spacing:normal;word-spacing:normal;text-size-adjust:none;transform-origin:0 0;--min-font-size:1;--text-scale-factor:calc(var(--total-scale-factor)*var(--min-font-size));--min-font-size-inv:calc(1/var(--min-font-size))}
+.textLayer :is(span,br){color:transparent;position:absolute;white-space:pre;transform-origin:0 0}
+.textLayer> :not(.markedContent),.textLayer .markedContent span:not(.markedContent){--font-height:0;font-size:calc(var(--text-scale-factor)*var(--font-height));--scale-x:1;--rotate:0deg;transform:rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv))}
+.textLayer .markedContent{display:contents}
+@media(max-width:1100px){.body{grid-template-columns:minmax(0,1fr)}.list{position:static;max-height:14rem}}
+@media(max-width:640px){.pages{grid-template-columns:minmax(0,1fr)}.body{padding:.5rem}}

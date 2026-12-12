@@ -37,6 +37,6 @@
             <span class="mod-theme-label"></span>
         </button>
         </div>
-        <small>© ${.now?string('yyyy')} Modulon</small>
+        <small>© ${.now?string('yyyy')} AEGIS</small>
     </footer>
 </#macro>

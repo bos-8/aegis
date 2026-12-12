@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 112" role="img" aria-labelledby="logo-title">
+<title id="logo-title">AEGIS – Adaptive Enterprise Gateway for Information Sanitization</title>
+<desc>Double-edged shield with an angular A monogram and the AEGIS wordmark. Transparent background.</desc>
+<path d="M50 4 L93 20 V53 Q93 86 50 107 Q7 86 7 53 V20 Z" fill="none" stroke="#475569" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M50 13 L84 26 V53 Q84 80 50 97 Q16 80 16 53 V26 Z" fill="#334155" stroke="#475569" stroke-width=".8" stroke-linejoin="round"/>
+<path d="M25 73 L50 28 L75 73 M37 55 H63 M50 28 V83" fill="none" stroke="#E2E8F0" stroke-width="4" stroke-linecap="square" stroke-linejoin="round"/>
+<g transform="translate(128 31)" stroke="#1E293B" stroke-width="5.1" stroke-linecap="square" stroke-linejoin="round" fill="none">
+<path d="M0 46 L16 0 L32 46 M6 29 H26" transform="translate(0 0)"/>
+<path d="M30 0 H0 V46 H30 M0 23 H25" transform="translate(47 0)"/>
+<path d="M32 10 L25 0 H8 L0 8 V38 L8 46 H26 L32 40 V25 H17" transform="translate(94 0)"/>
+<path d="M0 0 H18 M9 0 V46 M0 46 H18" transform="translate(142 0)"/>
+<path d="M30 8 L22 0 H8 L0 8 V15 L7 23 H23 L30 30 V38 L22 46 H7 L0 39" transform="translate(176 0)"/>
+</g>
+</svg>

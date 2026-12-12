@@ -1,0 +1,53 @@
+services:
+  guardrails:
+    image: hohohack-local-guardrails:0.1.0
+    build:
+      context: .
+    env_file: ../../.local/guardrails/runtime.env
+    environment:
+      GUARDRAILS_WORKERS: "2"
+      GUARDRAILS_MODEL_THREADS: "2"
+      GUARDRAILS_QUEUE_SIZE: "4"
+    init: true
+    volumes:
+      - ../../.local/guardrails/models:/models:ro
+    read_only: true
+    tmpfs:
+      - /tmp:size=512m,mode=1777
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks: [offline]
+    cpus: 6
+    mem_limit: 12g
+    pids_limit: 256
+    stop_grace_period: 250s
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8012/health/ready', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 300s
+  gateway:
+    image: python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
+    command: [python, -B, /gateway.py]
+    user: "65532:65532"
+    init: true
+    depends_on:
+      guardrails:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8012:8013"
+    volumes:
+      - ./scripts/gateway.py:/gateway.py:ro
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks: [local, offline]
+    cpus: 1
+    mem_limit: 512m
+    pids_limit: 32
+networks:
+  offline:
+    internal: true
+  local:
+    driver: bridge

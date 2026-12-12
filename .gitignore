@@ -56,3 +56,7 @@ Desktop.ini
 /e2e/report/
 /e2e/results/
 /e2e/.auth/
+
+# Contest e2e reports, videos and cache
+/e2e/agent/results/
+/.e2e/

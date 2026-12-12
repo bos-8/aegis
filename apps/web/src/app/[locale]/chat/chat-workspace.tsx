@@ -1,40 +1,75 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition, type FormEvent } from "react";
+import {AgentApprovals} from "./agent-approvals";
+import { useCallback, useEffect, useEffectEvent, useRef, useState, useTransition, type FormEvent } from "react";
 import { useFormatter, useTranslations } from "next-intl";
-import { ArrowUp, ChatDots, ChatSquareText, ClockHistory, Download, ExclamationCircle, LightningCharge, Paperclip, Pencil, Person, PlusLg, Robot, Stars, X } from "react-bootstrap-icons";
+import { ArrowUp, ChatDots, ChatSquareText, ClockHistory, Download, ExclamationCircle, LightningCharge, Paperclip, Pencil, Person, PlusLg, Robot, ShieldLock, Stars, X } from "react-bootstrap-icons";
 import { API_ROUTES } from "@/config/api-routes";
 import { streamLines } from "@/lib/stream-lines";
 import {
   chatAttachmentCount, chatAttachmentLimit, chatAttachmentMime, chatAttachmentMimeTypes, chatMessageLimit,
   type ChatMessage, type ChatMode, type ChatStreamEvent, type ChatSummary,
 } from "@/schemas/chat";
-import { Button, Throbber } from "@/ui/basic";
+import { Button, Switch, Throbber } from "@/ui/basic";
 import { PushAside } from "@/ui/components/aside";
 import { loadChatHistory, openChat, saveChatTitle } from "./actions";
 import { ChatGenerationDetails, ChatGenerationTimer } from "./chat-generation";
 import { ChatMarkdown } from "./chat-markdown";
+import {ChatProcessing, type ProcessingState} from "./chat-processing";
+import {ChatRedactionInspector, RedactedText} from "./chat-redaction-inspector";
+import {useNotifications} from "@/ui/components/notification-provider";
+import {PdfDocumentWorkspace,type SavedDocument} from "./pdf-document";
 
 type History = { rows: ChatSummary[]; more: boolean };
 
-export function ChatWorkspace({ initial }: { initial: History | null }) {
+export function ChatWorkspace({ initial, initialConversation=null, firstName = null, redDemoAvailable = false }: { initial: History | null; initialConversation?: (ChatSummary&{messages:ChatMessage[]})|null;firstName?: string | null; redDemoAvailable?: boolean }) {
   const t = useTranslations("chat");
   const format = useFormatter();
   const [history, setHistory] = useState(initial);
   const [storageAvailable, setStorageAvailable] = useState(initial !== null);
   const [historyOpen, setHistoryOpen] = useState(false);
-  const [active, setActive] = useState<ChatSummary | null>(null);
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [pdfCandidate,setPdfCandidate]=useState<{file:File;key:string}|null>(null);
+  const initialDocument=initialConversation?.messages.slice().reverse().find(message=>message.redaction?.document);
+  const [pdfMessageUuid,setPdfMessageUuid]=useState<string|null>(initialDocument?.uuid??null);
+  const [pdfOpen,setPdfOpen]=useState(!!initialDocument);
+  const [pdfBusy,setPdfBusy]=useState(false);
+  const [inspectionOpen, setInspectionOpen] = useState(false);
+  const [activeToken, setActiveToken] = useState<string | null>(null);
+  const [active, setActive] = useState<ChatSummary | null>(initialConversation);
+  const [storedMessages, setMessages] = useState<ChatMessage[]>(initialConversation?.messages??[]);
   const [draft, setDraft] = useState("");
   const [mode, setMode] = useState<ChatMode>("instant");
   const [files, setFiles] = useState<File[]>([]);
   const [title, setTitle] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [reply, setReply] = useState<{ text: string; summary: string; finished: boolean } | null>(null);
+  const {pushNotification,removeNotification}=useNotifications();
+  const [redMode, setRedMode] = useState(false);
+  const messages=redMode?storedMessages:storedMessages.filter(row=>!row.demoRed);
+  const [queued,setQueued]=useState(false);
+  const anonymize=!redMode;
+  const [toolResults,setToolResults]=useState<string[]>([]);
+  const [approvalRevision, setApprovalRevision] = useState(0);
   const [sending, setSending] = useState(false);
+  const [processing, setProcessing] = useState<ProcessingState | null>(null);
   const [transitioning, startTransition] = useTransition();
-  const pending = transitioning || sending;
+  const pending = transitioning || sending || pdfBusy;
+  const pdfMessage=messages.find(message=>message.uuid===pdfMessageUuid);
+  const pdfAttachment=pdfMessage?.attachments.find(file=>file.name.toLowerCase().endsWith('.pdf'));
+  const showPdf=pdfOpen&&!!(pdfCandidate||pdfAttachment);
+  const pdfSaved=useCallback((saved:SavedDocument)=>{
+    const chat={...saved.conversation,updatedAt:new Date(saved.conversation.updatedAt)};
+    const entry={...saved.entry,createdAt:new Date(saved.entry.createdAt)};
+    setActive(chat);setMessages(previous=>[...previous.filter(message=>message.uuid!==entry.uuid),entry]);setPdfMessageUuid(entry.uuid);
+    setHistory(previous=>({rows:[chat,...(previous?.rows.filter(row=>row.uuid!==chat.uuid)??[])],more:previous?.more??false}));
+  },[]);
+  useEffect(()=>{
+    const url=new URL(window.location.href);if(active)url.searchParams.set('conversation',active.uuid);else url.searchParams.delete('conversation');
+    window.history.replaceState(null,'',url);
+  },[active]);
   const historyTrigger = useRef<HTMLButtonElement>(null);
+  const inspectionTrigger = useRef<HTMLButtonElement>(null);
+  const selectedOccurrence = useRef({token: "", index: 0});
   const fileInput = useRef<HTMLInputElement>(null);
   const composer = useRef<HTMLTextAreaElement>(null);
   const transcript = useRef<HTMLDivElement>(null);
@@ -43,9 +78,20 @@ export function ChatWorkspace({ initial }: { initial: History | null }) {
 
   useEffect(() => () => request.current?.abort(), []);
 
+  function selectToken(token: string, next = false) {
+    const matches = [...(transcript.current?.querySelectorAll<HTMLElement>("[data-chat-token]") ?? [])]
+      .filter(element => element.dataset.chatToken === token);
+    const previous = selectedOccurrence.current;
+    const index = previous.token === token ? (previous.index + (next ? 1 : 0)) % Math.max(1, matches.length) : 0;
+    if (previous.token !== token || next) matches[index]?.scrollIntoView({block: "center",
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
+    selectedOccurrence.current = {token, index};
+    setActiveToken(token);
+  }
+
   useEffect(() => {
     if (transcript.current) transcript.current.scrollTop = transcript.current.scrollHeight;
-  }, [messages, reply]);
+  }, [storedMessages, reply, processing, redMode]);
 
   const bytes = (size: number) => format.number(size, { style: "unit", unit: "byte", notation: "compact" });
   function run(action: () => Promise<void>) {
@@ -79,13 +125,18 @@ export function ChatWorkspace({ initial }: { initial: History | null }) {
 
   function selectChat(uuid: string) {
     run(async () => {
-      const result = await openChat(uuid);
+      const result = await openChat(uuid,redMode);
       recordStorageStatus(result.status);
       if (result.status !== "ok") { setError(result.status); return; }
       const { messages, ...chat } = result.chat;
       setActive(chat);
       setMessages(messages);
+      const document=[...messages].reverse().find(message=>message.redaction?.document);
+      setPdfCandidate(null);setPdfMessageUuid(document?.uuid??null);setPdfOpen(!!document);setPdfBusy(false);
       setReply(null);
+      setProcessing(null);
+      setInspectionOpen(false);
+      setActiveToken(null);
       setMode(chat.mode);
       setHistoryOpen(false);
       setTitle(null);
@@ -94,9 +145,13 @@ export function ChatWorkspace({ initial }: { initial: History | null }) {
   }
 
   function newChat() {
+    setPdfCandidate(null);setPdfMessageUuid(null);setPdfOpen(false);setPdfBusy(false);
     setActive(null);
     setMessages([]);
     setReply(null);
+    setProcessing(null);
+    setInspectionOpen(false);
+    setActiveToken(null);
     setMode("instant");
     setTitle(null);
     setError(null);
@@ -112,6 +167,9 @@ export function ChatWorkspace({ initial }: { initial: History | null }) {
     if (incoming.some(file => file.size > chatAttachmentLimit)) { setError("tooLarge"); return; }
     if (incoming.some(file => file.size === 0)) { setError("invalid"); return; }
     if (incoming.some(file => !chatAttachmentMime(file.name))) { setError("unsupportedFile"); return; }
+    const pdfs=incoming.filter(file=>file.name.toLowerCase().endsWith('.pdf'));
+    if(pdfs.length>1){setError('attachmentCount');return;}
+    if(!redMode&&pdfs.length){setPdfCandidate({file:pdfs[0],key:crypto.randomUUID()});setPdfMessageUuid(null);setPdfOpen(true);setPdfBusy(true);setInspectionOpen(false);setFiles([...files,...incoming.filter(file=>!file.name.toLowerCase().endsWith('.pdf'))]);return;}
     setError(null);
     requestUuid.current = null;
     setFiles([...files, ...incoming]);
@@ -119,20 +177,34 @@ export function ChatWorkspace({ initial }: { initial: History | null }) {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (pending || request.current || (!draft.trim() && files.length === 0)) return;
+    if (pending || (pdfCandidate&&!pdfMessageUuid) || request.current || (!draft.trim() && files.length === 0)) return;
+    const sendPreview=redMode&&showPdf&&pdfAttachment;
+    if(sendPreview&&files.length>=chatAttachmentCount){setError("attachmentCount");return;}
+    setPdfOpen(false);
     const form = new FormData();
     form.set("requestUuid", requestUuid.current ??= crypto.randomUUID());
     form.set("mode", mode);
     form.set("content", draft);
+    if(!redMode)form.set("anonymize", "true");
     if (active) form.set("uuid", active.uuid);
     for (const file of files) form.append("attachments", file);
     const controller = new AbortController();
     request.current = controller;
     setError(null);
+    setToolResults([]);
     setSending(true);
+    setProcessing(redMode ? null : {anonymize, stages: {input: "running", provider: "pending", output: "pending", storage: "pending"}});
     setReply({ text: "", summary: "", finished: false });
     try {
-      const response = await fetch(API_ROUTES.chat, { method: "POST", body: form, signal: controller.signal });
+      if(sendPreview){
+        if(pdfCandidate)form.append("attachments",pdfCandidate.file);
+        else{
+          const source=await fetch(API_ROUTES.chatAttachment.replace("{uuid}",sendPreview.uuid),{signal:controller.signal,cache:"no-store"});
+          if(!source.ok)throw new Error("Missing PDF");
+          form.append("attachments",await source.blob(),sendPreview.name);
+        }
+      }
+      const response = await fetch(redMode?API_ROUTES.redDemo:API_ROUTES.chat, { method: "POST", body: form, signal: controller.signal });
       if (!response.ok) {
         const failure = await response.json().catch(() => null);
         const status = typeof failure?.status === "string" ? failure.status : response.status === 413 ? "tooLarge" : "failed";
@@ -144,8 +216,9 @@ export function ChatWorkspace({ initial }: { initial: History | null }) {
       let complete = false;
       for await (const line of streamLines(response.body)) {
         if (!line) continue;
-        const update = JSON.parse(line) as ChatStreamEvent;
-        if (update.type === "saved") {
+        const update = JSON.parse(line) as ChatStreamEvent|{type:"tool";name:string;status:string};
+        if(update.type==="tool"){setToolResults(previous=>[...previous,update.name+": "+update.status]);}
+        else if (update.type === "saved") {
           const { conversation, entry } = update;
           const chat = { ...conversation, updatedAt: new Date(conversation.updatedAt) };
           setStorageAvailable(true);
@@ -156,6 +229,16 @@ export function ChatWorkspace({ initial }: { initial: History | null }) {
             rows: [chat, ...(previous?.rows.filter(row => row.uuid !== chat.uuid) ?? [])],
             more: previous?.more ?? true,
           }));
+        } else if (update.type === "redaction") {
+          setMessages(previous => previous.map(message => message.uuid === update.messageUuid ? {...message, redaction: update.preview} : message));
+          if (!update.preview.document && update.preview.findings.length && window.matchMedia("(min-width: 1024px)").matches) {
+            setHistoryOpen(false);
+            setInspectionOpen(true);
+          }
+        } else if (update.type === "progress") {
+          setProcessing(previous => previous && {...previous, stages: {...previous.stages, [update.stage]: update.status}});
+        } else if (update.type === "approval") {
+          setApprovalRevision(value => value + 1);
         } else if (update.type === "text" || update.type === "summary") {
           const field = update.type;
           setReply(previous => previous && { ...previous, [field]: previous[field] + update.delta });
@@ -177,6 +260,9 @@ export function ChatWorkspace({ initial }: { initial: History | null }) {
       if (!controller.signal.aborted) {
         setReply(previous => previous?.finished ? previous : null);
         setSending(false);
+        setProcessing(previous => previous && {...previous, stages: Object.fromEntries(
+          Object.entries(previous.stages).map(([stage, status]) => [stage, status === "running" ? "failed" : status]),
+        ) as ProcessingState["stages"]});
       }
       request.current = null;
     }
@@ -196,12 +282,44 @@ export function ChatWorkspace({ initial }: { initial: History | null }) {
     });
   }
 
+  function applyMode(){
+    setToolResults([]);
+    requestUuid.current=null;
+    if(redMode){
+      setMessages(previous=>previous.filter(row=>!row.demoRed));
+      setRedMode(false);
+    }else if(active){
+      run(async()=>{
+        const result=await openChat(active.uuid,true);
+        if(result.status!=="ok"){setError(result.status);return;}
+        setMessages(result.chat.messages);
+        setRedMode(true);
+      });
+    }else setRedMode(true);
+  }
+  function changeMode(){
+    if(pending){setQueued(value=>!value);return;}
+    applyMode();
+  }
+  const applyQueuedMode=useEffectEvent(applyMode);
+  useEffect(()=>{
+    if(!pending&&queued){
+      queueMicrotask(()=>{setQueued(false);applyQueuedMode();});
+    }
+  },[pending,queued]);
+  useEffect(()=>{
+    if(!redMode)return;
+    document.documentElement.dataset.aegisChatMode="unprotected";
+    pushNotification({id:"chat-red-demo",mode:"error",persistent:true,title:t("redDemo.noticeTitle"),message:t("redDemo.notice")});
+    return()=>{delete document.documentElement.dataset.aegisChatMode;removeNotification("chat-red-demo");};
+  },[redMode,pushNotification,removeNotification,t]);
+
   const historyContent = <>
     {error && historyOpen && <p className="text-sm text-error" role="alert">{t(`errors.${error}`)}</p>}
     {history === null ? <Button size="sm" disabled={pending} onClick={() => refreshHistory()}>{t("retry")}</Button> :
       history.rows.length === 0 ? <p className="text-sm text-muted-foreground">{t("emptyHistory")}</p> :
         <ul className="space-y-1">
-          {history.rows.map(chat => <li key={chat.uuid}><button type="button" aria-current={active?.uuid === chat.uuid ? "true" : undefined}
+          {history.rows.map(chat => <li key={chat.uuid}><button type="button" data-chat-history-item={chat.uuid} aria-current={active?.uuid === chat.uuid ? "true" : undefined}
             disabled={pending} className="flex w-full items-start gap-2 rounded-md px-2 py-2 text-left hover:bg-muted aria-[current=true]:bg-primary/10"
             onClick={() => selectChat(chat.uuid)}>
             <ChatSquareText aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-primary" />
@@ -214,9 +332,9 @@ export function ChatWorkspace({ initial }: { initial: History | null }) {
     {history?.more && <Button className="mt-3" size="sm" disabled={pending} onClick={() => refreshHistory(true)}>{t("loadMore")}</Button>}
   </>;
 
-  return <section data-chat-workspace className="flex min-h-0 w-full flex-1 overflow-hidden bg-background">
+  return <section data-chat-workspace data-red-demo={redMode||undefined} data-demo-run={redMode?active?.uuid:undefined} data-chat-conversation={active?.uuid} data-chat-pending={pending} className="flex min-h-0 w-full flex-1 overflow-hidden bg-background">
     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-      <header className="flex min-w-0 shrink-0 items-center gap-2 border-b border-border px-3 py-2 sm:px-6">
+      <header className="flex min-w-0 shrink-0 flex-wrap items-center gap-2 border-b border-border px-3 py-2 sm:px-6">
         <ChatDots aria-hidden="true" className="size-5 shrink-0 text-primary" />
         <h1 className="min-w-0 flex-1 truncate text-lg font-semibold" title={active?.title}>{active?.title ?? t("title")}</h1>
       <span role="status" className="inline-flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground"
@@ -224,13 +342,21 @@ export function ChatWorkspace({ initial }: { initial: History | null }) {
         <span aria-hidden="true" className={`size-2 rounded-full ${storageAvailable ? "bg-success" : "bg-warning"}`} />
         <span className="sr-only lg:not-sr-only">{t(storageAvailable ? "backendReady" : "backendUnavailable")}</span>
       </span>
+        <label className="inline-flex shrink-0 cursor-pointer items-center gap-2 text-xs" title={t(!redDemoAvailable?"redUnavailable":redMode?"redDemo.notice":"safeModeHint")}>
+          <Switch checked={redMode===queued} disabled={!redDemoAvailable||transitioning} aria-label={t("safeMode")} onChange={changeMode} />
+          <span role="status">{queued?t(redMode?"greenQueued":"redQueued"):t("safeMode")+(redMode?": RED":": GREEN")}</span>
+        </label>
         {active && <Button size="sm" tone="main-outline" aria-label={t("rename")} tooltip={t("rename")} disabled={pending}
           onClick={() => setTitle(active.title)}><Pencil className="size-4" aria-hidden="true" /></Button>}
         <Button size="sm" tone="main-outline" disabled={pending} onClick={newChat}>
           <PlusLg className="size-4" aria-hidden="true" /><span className="sr-only sm:not-sr-only">{t("newChat")}</span>
         </Button>
+        <Button ref={inspectionTrigger} size="sm" tone={inspectionOpen ? "primary" : "main-outline"} disabled={!anonymize||showPdf||pdfBusy}
+          aria-expanded={inspectionOpen} onClick={() => {setHistoryOpen(false); setInspectionOpen(!inspectionOpen);}}>
+          <ShieldLock aria-hidden="true" className="size-4" /><span className="sr-only sm:not-sr-only">{t("inspector.title")}</span>
+        </Button>
         <Button ref={historyTrigger} size="sm" tone={historyOpen ? "primary" : "main-outline"} aria-expanded={historyOpen}
-          disabled={pending} onClick={() => setHistoryOpen(!historyOpen)}>
+          disabled={pending} onClick={() => {setInspectionOpen(false); setHistoryOpen(!historyOpen);}}>
           <ClockHistory className="size-4" aria-hidden="true" /><span className="sr-only sm:not-sr-only">{t("history")}</span>
         </Button>
       </header>
@@ -243,14 +369,16 @@ export function ChatWorkspace({ initial }: { initial: History | null }) {
         <Button type="submit" size="sm" tone="primary" disabled={pending || !title.trim()}>{t("save")}</Button>
       </form>}
 
-      <div ref={transcript} role="region" tabIndex={0} aria-label={t("messages")} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+      {showPdf&&<PdfDocumentWorkspace key={pdfCandidate?.key??pdfMessageUuid} source={pdfCandidate?.file??API_ROUTES.chatAttachment.replace('{uuid}',pdfAttachment!.uuid)} preview={pdfMessage?.redaction?.document}
+        conversationUuid={active?.uuid} onSaved={pdfSaved} onBusy={setPdfBusy} onClose={()=>{setPdfOpen(false);setPdfCandidate(null);setPdfBusy(false);}}/>}
+      <div ref={transcript} role="region" tabIndex={0} aria-label={t("messages")} className={showPdf?'hidden':"min-h-0 flex-1 overflow-y-auto overscroll-contain"}>
         <div className="mx-auto flex min-h-full w-full max-w-4xl flex-col gap-4 px-3 py-4 sm:px-6 sm:py-6">
           {messages.length === 0 && !reply && <div className="m-auto grid max-w-sm justify-items-center gap-3 px-3 py-8 text-center">
             <span className="rounded-2xl border border-primary/30 bg-primary/10 p-3 text-primary"><ChatDots className="size-7" aria-hidden="true" /></span>
             <p className="text-xl font-semibold">{t("emptyTitle")}</p>
             <p className="text-sm text-muted-foreground">{t("emptyHint")}</p>
           </div>}
-          {messages.map((message, index) => <article key={message.uuid} className={`w-fit max-w-[95%] space-y-2 rounded-xl px-4 py-3 sm:max-w-[80%] ${message.role === "user" ? "self-end bg-primary/10" : "border border-border bg-card"}`}>
+          {messages.map((message, index) => <article key={message.uuid} data-chat-message={message.role} data-red-turn={message.demoRed||undefined} className={`min-w-0 w-fit max-w-[95%] space-y-2 rounded-xl px-4 py-3 sm:max-w-[80%] ${message.role === "user" ? "self-end bg-primary/10" : "border border-border bg-card"}`}>
             <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
               {message.role === "user" ? <Person aria-hidden="true" className="size-4" /> : <Robot aria-hidden="true" className="size-4" />}
               <span className="font-semibold">{t(message.role)}</span>
@@ -265,19 +393,23 @@ export function ChatWorkspace({ initial }: { initial: History | null }) {
             </div>
             {reply?.finished && index === messages.length - 1 && message.role === "assistant" && <details className="text-xs text-muted-foreground">
               <summary className="cursor-pointer">{t("reasoningSummary")}</summary>
-              <div className="mt-2"><ChatMarkdown content={reply.summary} /></div>
+              <div className="mt-2"><ChatMarkdown content={reply.summary} firstName={firstName} activeToken={activeToken} /></div>
             </details>}
             {message.content && (message.role === "assistant"
-              ? <div className="text-sm"><ChatMarkdown content={message.content} /></div>
-              : <p className="wrap-anywhere whitespace-pre-wrap text-sm leading-relaxed">{message.content}</p>)}
-            {message.attachments.map(file => <a key={file.uuid} download href={API_ROUTES.chatAttachment.replace("{uuid}", file.uuid)}
-              className="flex min-w-0 items-center gap-2 rounded-md border border-border bg-card px-2 py-1.5 text-sm hover:text-primary">
+              ? <div className="text-sm"><ChatMarkdown content={message.content} firstName={firstName} activeToken={activeToken} /></div>
+              : <p className="wrap-anywhere whitespace-pre-wrap text-sm leading-relaxed">{anonymize && message.redaction
+                ? <RedactedText content={message.redaction.content} activeToken={activeToken} /> : message.content}</p>)}
+            {message.attachments.map(file => <div key={file.uuid} className="flex flex-wrap items-center gap-2"><a download href={API_ROUTES.chatAttachment.replace("{uuid}", file.uuid)}
+              className="flex min-w-0 flex-1 items-center gap-2 rounded-md border border-border bg-card px-2 py-1.5 text-sm hover:text-primary">
               <Download className="size-4 shrink-0" aria-hidden="true" />
               <span className="wrap-anywhere">{file.name}</span><span className="ml-auto shrink-0 text-xs text-muted-foreground">{bytes(file.size)}</span>
-            </a>)}
+            </a>{message.redaction?.document&&file.name.toLowerCase().endsWith('.pdf')&&<Button size="sm" onClick={()=>{setPdfCandidate(null);setPdfMessageUuid(message.uuid);setPdfOpen(true);setInspectionOpen(false);}}>{t('pdf.open')}</Button>}</div>)}
             {message.generation && <ChatGenerationDetails generation={message.generation} />}
           </article>)}
-          {reply && !reply.finished && <article className="w-fit max-w-[95%] space-y-2 rounded-xl border border-border bg-card px-4 py-3 sm:max-w-[80%]">
+          {redMode&&toolResults.length>0&&<span className="sr-only" data-demo-tool-results>{toolResults.join(", ")}</span>}
+          {!redMode&&<AgentApprovals key={active?.uuid ?? "new"} conversationUuid={active?.uuid} revision={approvalRevision} disabled={pending} />}
+          {!redMode && processing && <ChatProcessing state={processing} />}
+          {reply && !reply.finished && <article className="min-w-0 w-fit max-w-[95%] space-y-2 rounded-xl border border-border bg-card px-4 py-3 sm:max-w-[80%]">
             <div role="status" className="flex items-center gap-2 text-xs text-muted-foreground">
               <Robot aria-hidden="true" className="size-4" />
               <span className="font-semibold">{t("assistant")}</span>
@@ -286,9 +418,9 @@ export function ChatWorkspace({ initial }: { initial: History | null }) {
             </div>
             {reply.summary && <details open className="text-xs text-muted-foreground">
               <summary className="cursor-pointer">{t("reasoningSummary")}</summary>
-              <div className="mt-2"><ChatMarkdown content={reply.summary} /></div>
+              <div className="mt-2"><ChatMarkdown content={reply.summary} firstName={firstName} activeToken={activeToken} /></div>
             </details>}
-            {reply.text && <div className="text-sm"><ChatMarkdown content={reply.text} /></div>}
+            {reply.text && <div className="text-sm"><ChatMarkdown content={reply.text} firstName={firstName} activeToken={activeToken} /></div>}
           </article>}
         </div>
       </div>
@@ -317,7 +449,7 @@ export function ChatWorkspace({ initial }: { initial: History | null }) {
               }
             }} />
           <div className="flex flex-wrap items-center gap-2">
-            <input ref={fileInput} type="file" multiple hidden accept={Object.keys(chatAttachmentMimeTypes).join(",")}
+            <input ref={fileInput} type="file" multiple hidden accept={Object.keys(chatAttachmentMimeTypes).filter(ext=>!redMode||ext!==".docx").join(",")}
               onChange={event => { addFiles(event.currentTarget.files); event.currentTarget.value = ""; }} />
             <Button size="sm" tone="main-outline" disabled={pending || files.length >= chatAttachmentCount}
               tooltip={t("attachmentHint")} onClick={() => fileInput.current?.click()}>
@@ -332,20 +464,24 @@ export function ChatWorkspace({ initial }: { initial: History | null }) {
                 </Button>;
               })}
             </div>
-            <Button type="submit" size="sm" tone="primary" className="ml-auto" disabled={pending || (!draft.trim() && files.length === 0)}>
+            <Button type="submit" size="sm" tone="primary" className="ml-auto" disabled={pending || (pdfCandidate!==null&&!pdfMessageUuid) || (!draft.trim() && files.length === 0)}>
               {sending ? <Throbber size="sm" label={t("responding")} /> : <><ArrowUp className="size-4" aria-hidden="true" />{t("send")}</>}
             </Button>
           </div>
           {error && !historyOpen && <p className="mt-2 text-sm text-error" role="alert">{t(`errors.${error}`)}</p>}
         </form>
         <div className="mx-auto flex max-w-4xl flex-wrap justify-center gap-x-3 gap-y-1 pt-2 text-center text-xs text-muted-foreground">
-          <span>{t("providerNotice")}</span>
+          <span>{t(redMode?"redNotice":"providerNotice")}</span>
           <span className="inline-flex items-center justify-center gap-1"><ExclamationCircle aria-hidden="true" className="size-3.5 shrink-0" />{t("aiCaution")}</span>
         </div>
       </div>
     </div>
     <PushAside data-chat-history open={historyOpen} triggerRef={historyTrigger} onClose={() => setHistoryOpen(false)} title={t("history")} icon={<ClockHistory aria-hidden="true" className="size-5 text-primary" />}>
       {historyContent}
+    </PushAside>
+    <PushAside data-chat-inspection open={inspectionOpen && anonymize} triggerRef={inspectionTrigger}
+      onClose={() => {setInspectionOpen(false); setActiveToken(null);}} title={t("inspector.title")} icon={<ShieldLock aria-hidden="true" className="size-5 text-success" />}>
+      <ChatRedactionInspector messages={messages} activeToken={activeToken} onSelect={selectToken} />
     </PushAside>
   </section>;
 }

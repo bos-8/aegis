@@ -27,7 +27,7 @@ body {
   background: var(--overlay), url('/_proxy/bg5xx.png') center / cover no-repeat var(--background);
 }
 main { max-width: 42rem; text-align: center; text-shadow: var(--shadow); }
-.brand { display: block; width: min(100%, 96px); height: auto; margin: 0 auto 1.5rem; }
+.brand { display: block; width: min(100%, 280px); height: auto; margin: 0 auto 1.5rem; }
 .brand-light { display: var(--light-logo); }
 .brand-dark { display: var(--dark-logo); }
 .code { margin: 0; font-size: clamp(5rem, 18vw, 10rem); font-weight: 750; line-height: 1; }

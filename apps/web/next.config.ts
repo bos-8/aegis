@@ -4,10 +4,16 @@ import createNextIntlPlugin from "next-intl/plugin";
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  serverExternalPackages: ["pdfjs-dist"],
   outputFileTracingRoot: path.resolve(import.meta.dirname, "../.."),
   allowedDevOrigins: ["modulon.local", "*.modulon.local"],
   cacheComponents: true,
-  experimental: { authInterrupts: true, serverActions: { bodySizeLimit: "9mb" } },
+  experimental: {
+    authInterrupts: true,
+    serverActions: { bodySizeLimit: "9mb" },
+    // Avoid restoring stale HMR state across local DEV sessions.
+    turbopackFileSystemCacheForDev: false,
+  },
   env: { APP_BUILD_DATE: new Date().toISOString().slice(0, 10).replaceAll("-", "") },
   partialPrefetching: true,
   reactCompiler: true,
@@ -20,7 +26,6 @@ const nextConfig: NextConfig = {
     rules: {
       "*.css": {
         loaders: ["@tailwindcss/turbopack"],
-        as: "*.css",
       },
     },
   },

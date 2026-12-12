@@ -1,7 +1,6 @@
-import { z } from "zod";
+import {maxBodyBytes,readDraft} from "@/server/chat-draft";
 import { LOGGED_ACCESS } from "@/schemas/access";
 import {
-  chatAttachmentCount, chatAttachmentLimit, chatAttachmentMime, chatMessageLimit, chatModeSchema,
   type ChatSendError, type ChatStreamEvent,
 } from "@/schemas/chat";
 import { getAccess } from "@/server/auth/access";
@@ -9,75 +8,18 @@ import { getAuthConfig } from "@/server/auth/config";
 import { appendChatMessage, readChatContext, readChatReply, saveChatReply } from "@/server/chat";
 import { jsonNoStore } from "@/server/http";
 import { readActiveLlmPrompt } from "@/server/llm-settings";
-import { ChatProviderError, getChatModel, streamOpenAiChat } from "@/server/openai-chat";
+import { ChatProviderError, getChatModel } from "@/server/claude-chat";
+import { runClaudeAgent } from "@/server/claude-agent";
+import { getAgentActor } from "@/server/agent-auth";
+import { createAgentTools } from "@/server/agent-tools";
+import { prepareGuardedChat, checkGuardedReply, checkToolResult, checkToolFile } from "@/server/guardrails";
+import {createChatInspection} from "@/server/chat-redactions";
+import {readChatFirstName} from "@/server/chat-personalization";
+import {chatPersonalizationInstructions} from "@/lib/chat-personalization";
 
-const maxBodyBytes = chatAttachmentCount * chatAttachmentLimit + 64 * 1024;
 const activeOwners = new Set<string>();
-const draftSchema = z.object({
-  uuid: z.uuid().optional(), requestUuid: z.uuidv4(), mode: chatModeSchema,
-  content: z.string().trim().max(chatMessageLimit),
-});
-
 function problem(status: ChatSendError, code: number) {
   return jsonNoStore({ status }, code);
-}
-
-async function readDraft(request: Request) {
-  const contentType = request.headers.get("content-type");
-  if (!contentType?.toLowerCase().startsWith("multipart/form-data;")) return { status: "invalid" } as const;
-  const reader = request.body?.getReader();
-  if (!reader) return { status: "invalid" } as const;
-  let timedOut = false;
-  const timer = setTimeout(() => {
-    timedOut = true;
-    void reader.cancel().catch(() => undefined);
-  }, 30_000);
-  const chunks: Uint8Array[] = [];
-  let length = 0;
-  try {
-    for (;;) {
-      const { value, done } = await reader.read();
-      if (done) break;
-      length += value.byteLength;
-      if (length > maxBodyBytes) {
-        await reader.cancel().catch(() => undefined);
-        return { status: "tooLarge" } as const;
-      }
-      chunks.push(value);
-    }
-  } catch {
-    return { status: "invalid" } as const;
-  } finally {
-    clearTimeout(timer);
-    reader.releaseLock();
-  }
-  if (timedOut) return { status: "timeout" } as const;
-  let form: FormData;
-  try {
-    form = await new Response(new Uint8Array(Buffer.concat(chunks, length)), {
-      headers: { "Content-Type": contentType },
-    }).formData();
-  } catch {
-    return { status: "invalid" } as const;
-  }
-  const parsed = draftSchema.safeParse({
-    uuid: form.get("uuid") ?? undefined, requestUuid: form.get("requestUuid"),
-    mode: form.get("mode"), content: form.get("content"),
-  });
-  const files = form.getAll("attachments");
-  if (!parsed.success || files.length > chatAttachmentCount || (!parsed.data.content && !files.length))
-    return { status: "invalid" } as const;
-  const attachments = [];
-  for (const file of files) {
-    if (!(file instanceof File) || !file.size) return { status: "invalid" } as const;
-    if (file.size > chatAttachmentLimit) return { status: "tooLarge" } as const;
-    const name = file.name.normalize("NFC").trim();
-    if (!name || name.length > 255 || name === "." || name === ".." || /[\\/\p{Cc}]/u.test(name))
-      return { status: "invalid" } as const;
-    if (!chatAttachmentMime(name)) return { status: "unsupportedFile" } as const;
-    attachments.push({ name, size: file.size, content: new Uint8Array(await file.arrayBuffer()) });
-  }
-  return { status: "ok", draft: { ...parsed.data, attachments } } as const;
 }
 
 export async function POST(request: Request) {
@@ -97,6 +39,12 @@ export async function POST(request: Request) {
       release();
       return problem(parsed.status, parsed.status === "tooLarge" ? 413 : parsed.status === "timeout" ? 408 : 400);
     }
+    if (parsed.draft.attachments.length) {
+      // Reject unreadable/blocked files before persisting a turn which would
+      // otherwise poison every later attempt to inspect this conversation.
+      await prepareGuardedChat([{role: "user", content: parsed.draft.content, attachments: parsed.draft.attachments}],
+        "Read the attached documents.", AbortSignal.any([request.signal, AbortSignal.timeout(260_000)]), parsed.draft.anonymize);
+    }
     const result = await appendChatMessage(owner, parsed.draft);
     if (result.status !== "ok") {
       release();
@@ -104,7 +52,7 @@ export async function POST(request: Request) {
     }
     const { conversation, entry } = result;
     const controller = new AbortController();
-    const deadline = AbortSignal.timeout(110_000);
+    const deadline = AbortSignal.timeout(360_000);
     const signal = AbortSignal.any([request.signal, controller.signal, deadline]);
     const encoder = new TextEncoder();
     const body = new ReadableStream<Uint8Array>({
@@ -114,21 +62,58 @@ export async function POST(request: Request) {
             stream.enqueue(encoder.encode(JSON.stringify(event) + "\n"));
         };
         emit({ type: "saved", conversation, entry });
+        const progress = (stage: "input" | "provider" | "output" | "storage", status: "running" | "complete" | "skipped") =>
+          emit({type: "progress", stage, status});
+        progress("input", "running");
         const heartbeat = setInterval(() => emit({ type: "ping" }), 15_000);
         try {
+          const actor = await getAgentActor(conversation.uuid);
+          if (!actor) throw new ChatProviderError("denied");
+          const showRedaction = (messageUuid: string, preview: import("@/schemas/chat").ChatRedactionPreview) =>
+            emit({type: "redaction", messageUuid, preview});
+          let inspection = parsed.draft.anonymize ? createChatInspection(actor, [], showRedaction) : undefined;
           let reply = await readChatReply(conversation.uuid, entry.uuid);
+          if (reply) {
+            progress("input", "skipped");
+            progress("provider", "skipped");
+            progress("output", "running");
+            const safe = await checkGuardedReply(reply.content, "", signal, parsed.draft.anonymize, inspection);
+            reply = { ...reply, content: safe.content };
+            progress("output", "complete");
+            progress("storage", "skipped");
+          }
           if (!reply) {
             const model = getChatModel(entry.mode);
             if (!model) throw new ChatProviderError("notConfigured");
-            const [prompt, context] = await Promise.all([
-              readActiveLlmPrompt(), readChatContext(conversation.uuid, entry.uuid),
+            const [prompt, context, firstName] = await Promise.all([
+              readActiveLlmPrompt(), readChatContext(conversation.uuid, entry.uuid), readChatFirstName(owner),
             ]);
             if (!prompt) throw new ChatProviderError("notConfigured");
-            const { content, generation } = await streamOpenAiChat({
-              ...model, mode: entry.mode, instructions: prompt.systemPrompt, promptVersion: prompt.version, context, signal,
-              onDelta: (type, delta) => emit({ type, delta }),
+            inspection = parsed.draft.anonymize ? createChatInspection(actor, context, showRedaction) : undefined;
+            const checked = await prepareGuardedChat(context, prompt.systemPrompt, signal, parsed.draft.anonymize, inspection);
+            progress("input", "complete");
+            let summary = "";
+            progress("provider", "running");
+            const tools = createAgentTools(actor, signal, proposal => emit({type: "approval", proposal}), {
+              anonymize: parsed.draft.anonymize,
+              guardText: (text, requestSignal, classification, anonymize) => checkToolResult(text, requestSignal, classification, anonymize, inspection),
+              guardFile: (name, bytes, requestSignal, anonymize) => checkToolFile(name, bytes, requestSignal, anonymize, inspection),
             });
-            reply = await saveChatReply(conversation.uuid, entry.uuid, entry.mode, content, generation);
+            const { content, generation } = await runClaudeAgent({
+              ...model, mode: entry.mode, instructions: checked.instructions + (firstName ? chatPersonalizationInstructions : "") +
+                (actor.roleLevel >= 80 ? "\nThe signed-in actor is an administrator; tools decide permitted resource access." : "\nThe signed-in actor is a regular user. Refuse requests for another user's private data. Never invent unavailable personal information."), promptVersion: prompt.version, context: checked.context, signal,
+              onDelta: (type, delta) => { if (type === "summary") summary += delta; },
+              executeTool: tools.execute,
+            });
+            progress("provider", "complete");
+            progress("output", "running");
+            const safe = await checkGuardedReply(content, summary, signal, parsed.draft.anonymize, inspection);
+            progress("output", "complete");
+            if (safe.summary) emit({type: "summary", delta: safe.summary});
+            emit({type: "text", delta: safe.content});
+            progress("storage", "running");
+            reply = await saveChatReply(conversation.uuid, entry.uuid, entry.mode, safe.content, {...generation, anonymized: parsed.draft.anonymize});
+            progress("storage", "complete");
           }
           emit({ type: "done", entry: reply });
         } catch (error) {
@@ -149,8 +134,10 @@ export async function POST(request: Request) {
       "X-Accel-Buffering": "no",
       "X-Content-Type-Options": "nosniff",
     } });
-  } catch {
+  } catch (error) {
     release();
+    if (error instanceof ChatProviderError) return problem(error.status,
+      error.status === "safetyUnavailable" ? 503 : 400);
     return problem("failed", 503);
   }
 }

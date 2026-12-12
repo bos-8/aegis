@@ -15,7 +15,7 @@ separate future deployment. Inspect the selected env/project before mutation.
 No global Docker cleanup is part of ordinary startup or incident recovery.
 
 DEV and QA share the public `https://modulon.local` origin and auth/S3 hostnames,
-so run them alternately. Switch to QA with `pnpm dev:stop && pnpm qa:up`;
+so run them alternately. Switch to QA with `pnpm dev:stop && pnpm dev:infra:down && pnpm qa:up`;
 return with `pnpm qa:stop && pnpm dev`. To remove QA containers while keeping data,
 use `pnpm stack:down --mode qa && pnpm dev`. Stop a separately enabled QA console
 first with `pnpm s3console:stop --mode qa`.
@@ -253,7 +253,7 @@ pnpm validate:certs --host localhost --host modulon.local --host auth.modulon.lo
 
 Validation checks expiry, key match, direct CA signature and selected SANs. Its
 DEV defaults follow `CERTS_DIR`/`TLS_*`; pass explicit paths/hosts for other files.
-The Web launcher sets Node's extra local CA before startup for configured Modulon
+The Web launcher sets Node's extra local CA before startup for configured AEGIS
 local domains. It never disables TLS verification. Keep Windows hosts entries
 aligned with the current application/auth/admin/S3 names; old console aliases no
 longer have Nginx routes. No system hosts/trust edits are made by Compose.

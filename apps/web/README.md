@@ -1,4 +1,4 @@
-# Modulon PoC Web
+# AEGIS Web
 
 Next.js workspace application with PL/EN, shared UI, theme and contrast controls.
 

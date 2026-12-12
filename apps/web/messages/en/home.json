@@ -1,8 +1,8 @@
 {
   "home": {
-    "title": "A shared application core",
-    "description": "Sign-in, files and tasks in one place.",
-    "eyebrow": "Proof of concept",
+    "title": "AEGIS",
+    "description": "Preserve the context. Protect the confidential. Local models screen and mask data before Claude is used.",
+    "eyebrow": "Enterprise AI Data Protection Platform",
     "about": "About the project",
     "team": "Meet the team",
     "capabilities": {
@@ -12,16 +12,16 @@
         "description": "Sessions and access control."
       },
       "documents": {
-        "title": "Files and documents",
-        "description": "Uploads, versions and downloads."
+        "title": "Local data protection",
+        "description": "PII detection, masking and document screening."
       },
       "interface": {
-        "title": "Your interface",
-        "description": "Language, theme and contrast."
+        "title": "Guarded chat",
+        "description": "Claude, Markdown and visible screening stages."
       },
       "tasks": {
-        "title": "Background tasks",
-        "description": "Queue and progress tracking."
+        "title": "Controlled actions",
+        "description": "Database and S3 tools with confirmed changes."
       }
     },
     "access": {

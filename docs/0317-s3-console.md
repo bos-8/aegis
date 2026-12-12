@@ -131,8 +131,8 @@ progress, so feature availability must be verified for the selected version.
 ## File operations and verification
 
 This is cluster/filer administration, with broader access than an application
-S3 identity. Direct upload/delete bypasses Modulon's PostgreSQL catalog, audit
-and permissions. Use Modulon for ordinary application file lifecycle changes.
+S3 identity. Direct upload/delete bypasses AEGIS's PostgreSQL catalog, audit
+and permissions. Use AEGIS for ordinary application file lifecycle changes.
 No application objects are edited automatically by console startup.
 
 `pnpm test:scripts` covers migration/idempotence, credential isolation, required

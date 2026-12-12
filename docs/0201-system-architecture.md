@@ -1,5 +1,5 @@
 ---
-brief: Minimal Modulon PoC with Next.js backend, three PostgreSQL databases, Keycloak and SeaweedFS across DEV, QA and PROD.
+brief: Minimal AEGIS prototype with Next.js backend, three PostgreSQL databases, Keycloak and SeaweedFS across DEV, QA and PROD.
 tags: [architecture, poc, nextjs, postgresql, deployment]
 ---
 

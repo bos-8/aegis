@@ -1,9 +1,14 @@
 ---
-brief: Entry point for the minimal Modulon PoC documentation.
+brief: Entry point for the minimal AEGIS prototype documentation.
 tags: [overview, documentation, poc]
 ---
 
 # Documentation overview
+
+**AEGIS – Adaptive Enterprise Gateway for Information Sanitization** is the main
+project and product. Start with the [AEGIS product specification](0209-aegis-product.md)
+for the enterprise direction, named components and the boundary between the
+working prototype and planned platform.
 
 This repository implements a DEV model with four core infrastructure services
 plus S3 console, container-owned bootstrap, host-run Web and workers,
@@ -36,5 +41,12 @@ its implementation and test results do not establish acceptance here.
 | [Development cookbook](0300-cookbook.md) | Workspace setup, UI, admin files/products, coding conventions, PL/EN translations, Docker browser E2E and change verification |
 | [Runbooks](0400-runbooks.md) | Web operation, health checks, startup diagnostics, env/TLS and Docker mode handling |
 | [Backlog](9999-backlog.md) | Completed E2E, DEV and table controls; pending trash retention and automatic archiving |
+
+The [Claude/NVIDIA document agent](0208-agent-safety-plan.md) has implemented
+local checks and [confirmed database/S3 tools](0323-agent-tools.md), with a
+[four-user green/red E2E plan](0321-agent-safety-e2e.md). The plan includes
+one ADMIN with all-business-resource access, three isolated USERs and evidence
+aligned with the supplied 40/40/20 hackathon judging criteria. Complete four-user
+journeys and repeated provider/runner acceptance are still pending.
 
 [Back to repository introduction](../README.md)

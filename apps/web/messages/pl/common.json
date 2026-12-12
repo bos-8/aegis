@@ -67,7 +67,7 @@
       "accessDenied": "Brak dostępu",
       "users": "Użytkownicy",
       "files": "Pliki",
-      "products": "Produkty",
+      "products": "Towary",
       "tags": "Tagi",
       "queue": "Kolejka",
       "settings": "Konfiguracja",
@@ -79,7 +79,7 @@
       "loadingPreferences": "Ładowanie preferencji…"
     },
     "footer": {
-      "description": "Wspólny fundament aplikacji biznesowych.",
+      "description": "AEGIS – lokalna ochrona danych w integracjach AI.",
       "license": "Licencja",
       "backToTop": "Wróć na początek strony",
       "version": "Wersja {version}",
@@ -126,8 +126,8 @@
       "llm": {
         "title": "Konfiguracja promptu systemowego",
         "description": "Zarządzaj wspólnym promptem systemowym asystenta czatu.",
-        "configured": "Zmienne OpenAI są uzupełnione.",
-        "missingConfig": "Zmienne OpenAI są niekompletne.",
+        "configured": "Zmienne Claude są uzupełnione.",
+        "missingConfig": "Zmienne Claude są niekompletne.",
         "prompt": "Prompt systemowy",
         "promptHint": "Te instrukcje będą stosowane w każdej rozmowie po podłączeniu generowania. Limit wynosi 16 000 znaków.",
         "revision": "Wersja {revision, number} · {date}",
@@ -999,6 +999,27 @@
       "pagination": "Strony listy użytkowników",
       "previous": "Poprzednia",
       "next": "Następna"
+    },
+    "workspace": {
+      "products": "Towary",
+      "files": "Pliki",
+      "ownership": "Widzisz własne zasoby. Administrator ma dostęp do wszystkich.",
+      "name": "Nazwa",
+      "description": "Opis",
+      "price": "Cena (PLN)",
+      "create": "Utwórz towar",
+      "created": "Towar utworzony.",
+      "saving": "Zapisywanie…",
+      "failed": "Nie udało się wykonać operacji. Sprawdź dane i spróbuj ponownie.",
+      "chooseFile": "Wybierz plik (do 8 MiB)",
+      "upload": "Wgraj plik",
+      "uploading": "Wgrywanie…",
+      "uploaded": "Plik wgrany.",
+      "size": "Rozmiar",
+      "access": "Dostęp AI",
+      "aiAllowed": "Dozwolony",
+      "private": "Prywatny",
+      "empty": "Brak wpisów."
     }
   }
 }
