@@ -1,0 +1,27 @@
+services:
+  e2e:
+    image: hohohack-e2e:${E2E_PLAYWRIGHT_VERSION:-1.66.0}
+    build:
+      context: .
+      args:
+        PLAYWRIGHT_VERSION: ${E2E_PLAYWRIGHT_VERSION:-1.66.0}
+    env_file: ${E2E_RUNTIME_ENV:?Required}
+    init: true
+    shm_size: 1gb
+    networks: [application]
+    extra_hosts:
+      - "${E2E_APP_HOST:?Required}:${E2E_PROXY_IP:?Required}"
+      - "${E2E_AUTH_HOST:?Required}:${E2E_PROXY_IP:?Required}"
+    environment:
+      NODE_EXTRA_CA_CERTS: /certs/rootCA.pem
+    volumes:
+      - ./tests:/runner/e2e/tests:ro
+      - ./setup.ts:/runner/e2e/setup.ts:ro
+      - ../playwright.config.ts:/runner/playwright.config.ts:ro
+      - ./report:/runner/e2e/report
+      - ./results:/runner/e2e/results
+      - ${E2E_CA_PATH:?Required}:/certs/rootCA.pem:ro
+networks:
+  application:
+    external: true
+    name: ${E2E_NETWORK:?Required}
