@@ -396,6 +396,7 @@ previews; older per-turn-off and request-local-only descriptions are not its pol
 
 | Document | Scope |
 | --- | --- |
+| [AEGIS presentation (PDF, Polish)](docs/presentations/aegis-presentation-pl.pdf) | 22 slides covering the current system, code boundaries and roadmap; [speaker notes and sources](docs/0325-aegis-presentation.pl.md) |
 | [Documentation overview](docs/0000-overview.md) | Chapter navigation and status |
 | [AEGIS product specification](docs/0209-aegis-product.md) | Product identity, eleven logical components, enterprise targets and implementation gaps |
 | [AI execution](docs/0207-ai-execution-architecture.md) | Claude configuration, local input/retrieval/output gates and chat contracts |
