@@ -1,33 +1,43 @@
 {
   "home": {
     "title": "AEGIS",
-    "description": "Preserve the context. Protect the confidential. Local models screen and mask data before Claude is used.",
-    "eyebrow": "Enterprise AI Data Protection Platform",
+    "description": "Run AEGIS on your computer or a server inside your organization. With anonymization on, local models replace detected personal details with aliases. The language model API receives the task with its context intact.",
+    "eyebrow": "Local data protection • External AI model",
     "about": "About the project",
     "team": "Meet the team",
-    "capabilities": {
-      "title": "Capabilities",
-      "identity": {
-        "title": "Sign-in and roles",
-        "description": "Sessions and access control."
-      },
-      "documents": {
-        "title": "Local data protection",
-        "description": "PII detection, masking and document screening."
-      },
-      "interface": {
-        "title": "Guarded chat",
-        "description": "Claude, Markdown and visible screening stages."
-      },
-      "tasks": {
-        "title": "Controlled actions",
-        "description": "Database and S3 tools with confirmed changes."
-      }
-    },
     "access": {
       "label": "Project information",
       "license": "License",
       "contact": "Contact"
+    },
+    "headline": "Give the model context. Mask personal details locally.",
+    "example": {
+      "title": "Example with anonymization on",
+      "local": "On your server",
+      "remote": "Sent to the Claude API",
+      "before": "Anna Nowak reports a 3-day delivery delay. Draft a reply.",
+      "after": "[PERSON_1] reports a 3-day delivery delay. Draft a reply.",
+      "action": "Local masking"
+    },
+    "notice": "Anonymization is on by default. It can miss personal details, and context alone can identify someone. If you turn it off, personal data may reach the model provider.",
+    "flow": {
+      "title": "How does AEGIS work?",
+      "input": {
+        "title": "Message and document",
+        "description": "Ask a question or attach a PDF. AEGIS extracts the document text on your local machine."
+      },
+      "mask": {
+        "title": "Local screening",
+        "description": "AEGIS checks your question, chat history and file contents. Repeated details get the same alias so the model can follow the relationships."
+      },
+      "api": {
+        "title": "Model request",
+        "description": "After screening, AEGIS sends masked text through an API. It currently uses Claude to draft a response based on the details of the case."
+      },
+      "reply": {
+        "title": "Reply in chat",
+        "description": "AEGIS checks the reply locally before displaying it. You can review the screening steps and inspect aliases in chat."
+      }
     }
   }
 }

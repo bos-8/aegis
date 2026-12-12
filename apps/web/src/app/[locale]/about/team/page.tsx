@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 import { ArrowLeft, Github, Linkedin, Person } from "react-bootstrap-icons";
 import { teamMembers, teamPlaceholderCount } from "@/config/team";
@@ -17,10 +18,15 @@ export default async function TeamPage() {
   const t = await getTranslations("about.team");
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
-      <header className="max-w-2xl space-y-4">
-        <Badge tone="accent">{t("eyebrow")}</Badge>
-        <Heading level={1} className="text-3xl leading-tight sm:text-4xl">{t("title")}</Heading>
+      <header className="grid items-center gap-6 md:grid-cols-2">
+        <div className="space-y-4">
+          <Badge tone="accent">{t("eyebrow")}</Badge>
+          <Heading level={1} className="text-3xl leading-tight sm:text-4xl">{t("title")}</Heading>
         <Text className="text-lg text-muted-foreground">{t("description")}</Text>
+        </div>
+        <Image src="/team/team.jpg" alt={t("teamPhoto")} width={1953} height={1496}
+          loading="eager" sizes="(min-width: 1152px) 540px, (min-width: 768px) 48vw, 100vw"
+          className="h-auto w-full rounded-lg border border-panel-border" />
       </header>
 
       <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">

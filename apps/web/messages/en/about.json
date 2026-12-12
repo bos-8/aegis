@@ -75,6 +75,7 @@
       "namePlaceholder": "Full name",
       "rolePlaceholder": "Role",
       "slotLabel": "Team slot",
+      "teamPhoto": "AEGIS team group photo",
       "photoPlaceholder": "Photo placeholder",
       "profileLabel": "{provider}: {name} — opens a new tab",
       "profilePlaceholder": "{provider}: link to be added",

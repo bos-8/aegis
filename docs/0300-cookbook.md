@@ -12,6 +12,7 @@ Documentation follows the repository's English convention.
 | Recipe | Covers |
 | --- | --- |
 | [AEGIS presentation (Polish)](0325-aegis-presentation.pl.md) | Downloadable 22-slide PDF, speaker notes, current implementation boundaries and source references |
+| [Agent E2E results (PL)](0326-agent-e2e.pl.md) | GREEN and RED results for 2026-12-12 with the full console log |
 | [Agent GREEN/RED and chat feedback](0324-agent-green-red.md) | Runnable contest commands, isolated negative runs, live processing stages, Markdown and local personal address |
 | [Agent tools](0323-agent-tools.md) | Private record CRUD, owner/admin S3 tools, exact session-bound approvals, runtime limits and validation |
 | [Local guardrails](0322-local-guardrails.md) | Python CPU models, local PII/secret masking, NVIDIA checks, chat gates, offline acceptance and limitations |

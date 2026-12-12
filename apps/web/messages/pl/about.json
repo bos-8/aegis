@@ -75,6 +75,7 @@
       "namePlaceholder": "Imię i nazwisko",
       "rolePlaceholder": "Rola",
       "slotLabel": "Miejsce w zespole",
+      "teamPhoto": "Wspólne zdjęcie zespołu AEGIS",
       "photoPlaceholder": "Miejsce na zdjęcie",
       "profileLabel": "{provider}: {name} — otwiera nową kartę",
       "profilePlaceholder": "{provider}: link do uzupełnienia",

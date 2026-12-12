@@ -1,33 +1,43 @@
 {
   "home": {
     "title": "AEGIS",
-    "description": "Zachowaj kontekst. Chroń informacje poufne. Lokalne modele sprawdzają i maskują dane przed użyciem Claude.",
-    "eyebrow": "Enterprise AI Data Protection Platform",
+    "description": "Uruchamiasz AEGIS na własnym komputerze lub serwerze w firmie. Przy włączonej anonimizacji lokalne modele zastępują wykryte dane osobowe aliasami. Do API modelu językowego trafia treść zadania z zachowanym kontekstem.",
+    "eyebrow": "Lokalna ochrona danych • Zewnętrzny model AI",
     "about": "O projekcie",
     "team": "Poznaj zespół",
-    "capabilities": {
-      "title": "Możliwości",
-      "identity": {
-        "title": "Logowanie i role",
-        "description": "Sesje i kontrola dostępu."
-      },
-      "documents": {
-        "title": "Lokalna ochrona danych",
-        "description": "Wykrywanie PII, maskowanie i kontrola dokumentów."
-      },
-      "interface": {
-        "title": "Bezpieczny czat",
-        "description": "Claude, Markdown i widoczne etapy kontroli."
-      },
-      "tasks": {
-        "title": "Kontrolowane działania",
-        "description": "Narzędzia bazy i S3 z potwierdzaniem zmian."
-      }
-    },
     "access": {
       "label": "Informacje o projekcie",
       "license": "Licencja",
       "contact": "Kontakt"
+    },
+    "headline": "Przekaż modelowi kontekst. Dane osobowe maskuj lokalnie.",
+    "example": {
+      "title": "Przykład wiadomości z włączoną anonimizacją",
+      "local": "Na Twoim serwerze",
+      "remote": "Do API Claude",
+      "before": "Anna Nowak zgłasza opóźnienie dostawy o 3 dni. Napisz odpowiedź.",
+      "after": "[OSOBA_1] zgłasza opóźnienie dostawy o 3 dni. Napisz odpowiedź.",
+      "action": "Lokalne maskowanie"
+    },
+    "notice": "Anonimizacja jest domyślnie włączona. Może pominąć część danych, a sam kontekst może ujawnić tożsamość. Po wyłączeniu tej funkcji dane osobowe mogą trafić do dostawcy modelu.",
+    "flow": {
+      "title": "Jak działa AEGIS?",
+      "input": {
+        "title": "Wiadomość i dokument",
+        "description": "Wpisujesz pytanie lub dodajesz PDF. AEGIS odczytuje treść dokumentu na lokalnej maszynie."
+      },
+      "mask": {
+        "title": "Lokalna analiza",
+        "description": "AEGIS sprawdza pytanie, historię rozmowy i treść plików. Powtarzające się dane oznacza tym samym aliasem, aby zachować powiązania."
+      },
+      "api": {
+        "title": "Zapytanie do modelu",
+        "description": "Po kontroli AEGIS wysyła zamaskowany tekst przez API. Obecnie korzysta z Claude, który może przygotować odpowiedź na podstawie opisu sprawy."
+      },
+      "reply": {
+        "title": "Odpowiedź w czacie",
+        "description": "AEGIS lokalnie sprawdza odpowiedź modelu przed wyświetleniem. W czacie możesz prześledzić etapy kontroli i sprawdzić użyte aliasy."
+      }
     }
   }
 }
