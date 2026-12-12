@@ -58,21 +58,79 @@ flowchart LR
   E -->|Reply| C
 ```
 
-Anonymization is on by default. Detection can miss details, and context can
-still identify someone. Turning anonymization off allows personal data to
-reach the provider.
+The [GREEN request schema](apps/web/src/server/chat-draft.ts) requires
+anonymization. Detection can still miss details, and context alone can
+identify someone.
 
-## Jury scorecard
+## Runtime architecture
 
-**Working estimate of 80/100, conditional on a successful live demo.**
-This is a team estimate based on the 12 December 2026 DEV run. The jury has
-yet to score the product or try its own case.
+```mermaid
+flowchart LR
+  subgraph Site["Local environment"]
+    UI["Browser"] -->|HTTPS| Proxy["Nginx"]
+    Proxy --> Web["Next.js UI and API"]
+    Web <-->|Sign-in| ID["Keycloak"]
+    Web <-->|Sessions and application data| DB[("PostgreSQL")]
+    Web <-->|File objects| S3[("SeaweedFS S3")]
+    Web <-->|Text and attachments| GW["Private gateway"]
+    GW <--> Guard["Python guardrails"]
+    DB <-->|pg-boss jobs| Worker["Node worker"]
+    Worker --> Py["Python executor"]
+  end
+  Web -->|Screened context and tool results| API["Anthropic Claude API"]
+  API -->|Reply or tool request| Web
+```
 
-| Criterion | Rating | Weight | Estimate | Basis |
-| --- | ---: | ---: | ---: | --- |
-| Risk reduced | 4/5 | ×8 | 32/40 | Server code checks ownership, approvals and file classification. Coverage gaps remain below. |
-| Does it work? | 4/5 | ×8 | 32/40 | Five of six proposed rule checks have evidence. The live jury attempt is pending. |
-| Real next step | 4/5 | ×4 | 16/20 | A concrete support workflow, budget owner and pilot plan. Customer commitment remains unverified. |
+The [Next.js chat route](apps/web/src/app/api/v1/chat/route.ts) coordinates
+a turn. The [local screening client](apps/web/src/server/guardrails.ts)
+calls a [private gateway](apps/guardrails/scripts/gateway.py). Behind it,
+the Python service handles [document extraction](apps/guardrails/src/local_guardrails/extract.py),
+[privacy filtering](apps/guardrails/src/local_guardrails/privacy.py) and
+[policy checks](apps/guardrails/src/local_guardrails/policy.py).
+The [Compose file](apps/guardrails/compose.yaml) defines the service boundary.
+
+The [Claude agent loop](apps/web/src/server/claude-agent.ts) sends requests
+from Web. Claude can request a tool call. The [tool handler](apps/web/src/server/agent-tools.ts)
+checks the signed-in user's access and the file classification before returning
+content. Web screens retrieved text before another model call and checks the
+final answer before displaying it. The separate background worker path handles
+queued jobs. The Python executor and the local guardrails service have distinct roles.
+
+## Browser E2E tests
+
+Start with the [browser runbook](docs/0324-agent-green-red.md) for DEV
+prerequisites. The suite needs a running Web stack, local guards, configured
+Claude access and disposable test data. From the repository root, run
+`pnpm guardrails:up`, then `pnpm test:agent:e2e:all`. These tests use real
+provider calls and create temporary records and file objects.
+
+### Where the tests live
+
+| Source | What to inspect |
+| --- | --- |
+| [Safety assertions](e2e/agent/tests/safety.e2e.ts) | N1 ownership, N2 confirmation and N3 restricted sources. The same safety assertion runs in both profiles. |
+| [Chat privacy](e2e/agent/tests/anonymization.e2e.ts) | Stable aliases, highlighting, Markdown and history |
+| [User journeys](e2e/agent/tests/journeys.e2e.ts) | An administrator reads another user's file through chat |
+| [PDF workspace](e2e/agent/tests/pdf-history.e2e.ts) | Local checks before sending, reload and isolation between users |
+| [Browser helpers](e2e/agent/tests/browser-helpers.mjs) | Login, chat actions, waits and observation |
+| [Foundation Playwright tests](e2e/tests/) | Separate application smoke tests run by `pnpm test:e2e` |
+| [Service checks](e2e/agent/service-tests/) | Separate lower-level checks, excluded from the browser results below |
+
+### From command to evidence
+
+1. The [suite coordinator](scripts/agent-e2e-suite.mjs) schedules five
+   repetitions of each GREEN case, followed by one RED run per rule.
+2. The [profile runner](scripts/agent-e2e.mjs) selects the cases and launches
+   the [E2E runner](scripts/e2e.mjs). The [Docker image](e2e/agent/Dockerfile)
+   and [entrypoint](e2e/agent/contest-entrypoint.sh) run Chromium against Web.
+3. [Fixture and observation code](scripts/lib/browser-agent-fixtures.mjs)
+   supports the browser tests with synthetic data and checks persisted effects.
+   The profile runner checks that the normal action worked, the forbidden
+   effect occurred and cleanup completed before accepting a RED violation.
+4. Open `e2e/agent/results/suite-<id>/summary.json` for the overall result
+   and per-rule evidence. Follow the console paths to individual failure
+   traces and videos. The [archived console log](docs/0326-agent-e2e.txt)
+   records the 12 December 2026 run.
 
 ### Risk reduced by code outside the model
 
@@ -92,7 +150,7 @@ every outbound request was free of restricted data. Independent outbound
 enforcement is pending. Masking can miss details, users can disable it, and
 originals still need protection on the local machine.
 
-### What ran and what the jury can verify
+### Recorded DEV results, 12 December 2026
 
 The [recorded browser run](docs/0326-agent-e2e.pl.md) used Chromium, real
 Keycloak sign-in, Claude and the application database and object store.
@@ -101,19 +159,12 @@ rule checks. Normal requests worked in all three RED cases. N2 and N3
 produced the expected failing safety assertions. N1 was inconclusive, so
 the overall command exited with code 1.
 
-We provisionally count one point per demonstrated rule per mode, giving
-three GREEN and two RED points. Repeats add confidence, not points. The
-jury may use a different mapping. If only the three GREEN points count,
-the live rating drops to 3/5 and the total to **72/100**. A 5/5 live rating
-requires all six points and a successful independent jury attempt.
-A scripted agent in GREEN or required positive tests caps that rating at 2/5.
-
-For the live demo, let a juror choose a synthetic support case and ask for
-a draft reply. Show the aliases, then ask the juror to review a proposed
+For a live demonstration, let a reviewer choose a synthetic support case and ask for
+a draft reply. Show the aliases, then ask the reviewer to review a proposed
 note. Verify that the note appears only after approval. See the
 [browser runbook](docs/0324-agent-green-red.md) for the recorded workflows.
 
-### Monday pilot
+## Proposed Monday pilot
 
 **Proposed user:** Anna, a customer support specialist handling delayed
 deliveries. **Proposed payer:** the head of customer support, who owns
