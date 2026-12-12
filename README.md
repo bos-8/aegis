@@ -1,5 +1,7 @@
 # AEGIS – Enterprise AI Data Protection Platform
 
+**[Never Rules — safeguards, test code and E2E results](./NEVER_RULES.md)**
+
 **[Watch the 2:00 AEGIS demo](./2026-12-12%2019-20-17%20-%202min.mp4)** · [Original recording (backup, 2:56.70)](./2026-12-12%2019-20-17.mp4) · [Browse 10 screenshots in img/](./img/)
 
 Both MP4 recordings show the full walkthrough in 4K at 30 fps. The two-minute version plays at 1.4725× speed.
